@@ -70,3 +70,12 @@ jobs:
         run: |
           rustc --edition 2021 -D warnings -O native/first-discriminating-observation/main.rs -o "$RUNNER_TEMP/orion-discrimination-probe"
           python native/first-discriminating-observation/check.py --binary "$RUNNER_TEMP/orion-discrimination-probe"
+      - name: First Temporal Corroboration exact campaign and cold replay
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: python -m orion.temporal reproduce --bundle docs/evidence/first-temporal-corroboration --manifest-sha256 2c615ebd19c3e8c03a92a78c7d9df201e0be060103aa1bbcb0654c537b8c2a31
+      - name: First Temporal Corroboration Rust and Python clock parity
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        shell: bash
+        run: |
+          rustc --edition 2021 -D warnings -O native/first-temporal-corroboration/main.rs -o "$RUNNER_TEMP/orion-temporal-probe"
+          python native/first-temporal-corroboration/check.py --binary "$RUNNER_TEMP/orion-temporal-probe"
