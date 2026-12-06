@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-z1wkc3eo4s4JKvoCd3JJAzwfE8VEGjU8gqg3+vzSYWU='; base-uri 'none'; form-action 'none'">
+<title>ORION-Prime · Relapse Association Observatory</title>
+<style>
+:root{color-scheme:dark;--bg:#10141d;--surface:#1b222f;--ink:#f3f6fe;--muted:#bfcbda;--line:#45556b;--blue:#b7d0ff;--green:#a2eed5;--gold:#ffd88f;--pink:#ffc1cc}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#263d4c 0%,var(--bg) 45%);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+header,main,footer{width:min(100% - 2rem,1240px);margin-inline:auto}header{padding:clamp(1.6rem,6vw,4rem) 0 1.1rem}h1,h2,h3,p{margin-top:0;overflow-wrap:anywhere}h1{font-size:clamp(2.15rem,6vw,4.5rem);line-height:1.04;letter-spacing:-.052em;margin-bottom:.7rem}h2{font-size:1.2rem;margin-bottom:.4rem}h3{font-size:1rem;margin-bottom:.3rem}
+.eyebrow{font:700 .8rem/1.5 ui-monospace,monospace;color:var(--blue);letter-spacing:.13em;text-transform:uppercase}.muted{color:var(--muted)}.truth{color:var(--gold)}.observed{color:var(--green)}.inferred{color:var(--blue)}.warn{color:var(--pink)}
+.tags{display:flex;gap:.45rem;flex-wrap:wrap}.tag{border:1px solid var(--line);border-radius:1.4rem;padding:.12rem .55rem;font-size:.84rem}.note{font-size:.89rem}
+.panel{min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:.67rem;padding:.9rem 1rem}.full{margin-top:.8rem}
+.grid,.controls{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}.grid{margin-top:.8rem}
+label{display:block;font-weight:650;margin-bottom:.2rem}input,select,button{width:100%;min-width:0;padding:.43rem .5rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:.42rem;font:inherit}button{cursor:pointer}button:disabled,select:disabled{cursor:default;color:var(--muted)}:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+#step{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.35rem}#status{margin:.5rem 0 0;min-height:1.5rem}
+#timeline{display:flex;gap:4px;flex-wrap:wrap;margin:.5rem 0;min-height:.8rem}#timeline button{width:1.4rem;height:1.4rem;padding:0;line-height:1.2rem;border-radius:.24rem}#timeline [aria-current=true]{outline:2px solid var(--blue);outline-offset:2px}
+.scroll{max-width:100%;overflow:auto;border:1px solid var(--line);border-radius:.4rem}table{border-collapse:collapse;width:100%;font-size:.86rem}td,th{border-bottom:1px solid var(--line);text-align:left;padding:.36rem .55rem;vertical-align:top;overflow-wrap:anywhere}thead{background:var(--bg)}tbody tr:last-child>*{border-bottom:0}th[scope=row]{min-width:7em}
+details{border-top:1px solid var(--line);padding:.45rem 0}summary{cursor:pointer;overflow-wrap:anywhere}pre{max-height:24rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:.3rem 0;color:var(--muted);font:.84rem/1.45 ui-monospace,monospace}
+footer{color:var(--muted);padding:1rem 0 2rem}
+</style>
+</head>
+<body>
+<header>
+<p class="eyebrow">ORION-Prime / Operation 13</p>
+<h1>Relapse Association Observatory</h1>
+<p class="muted">A reading can be authentic and still belong to the wrong incident. Follow evaluator-only physical episodes, observe what was actually captured and delivered, and see which incident hypotheses the advisory supported or left unresolved.</p>
+<div class="tags"><span class="tag truth">Simulation only</span><span class="tag observed">Read-only &amp; offline</span><span class="tag inferred">No execution authority</span></div>
+</header>
+<main>
+<section class="panel" aria-labelledby="source">
+<h2 id="source">Load local evidence</h2>
+<div class="controls">
+<div><label for="files">Relapse Association JSON files</label><input id="files" type="file" accept="application/json,.json" multiple></div>
+<div><label for="run">Simulation run</label><select id="run" disabled><option>No run loaded</option></select></div>
+<div><label for="tick">Retained position</label><div id="step"><button type="button" id="prev" aria-label="Previous retained sample" disabled>←</button><select id="tick" disabled><option>No trace loaded</option></select><button type="button" id="next" aria-label="Next retained sample" disabled>→</button></div></div>
+</div>
+<p id="status" class="muted" role="status">Load the campaign and any trace, paired-order, raw-alarm, convergence, or restart reports. Skip the manifest. A new selection replaces the previous one. Select only the reports from this phase.</p>
+</section>
+<section class="panel full" aria-labelledby="timeline-head">
+<h2 id="timeline-head">Retained timeline <span id="context" class="note muted"></span></h2>
+<p class="note muted"><span class="truth">H = modeled hazard</span>, <span class="warn">G = timing or association gap</span>, <span class="observed">B = burst</span>, <span class="inferred">A = advisory</span>, · = none shown. Each mark is a retained sample, not an elapsed-time measurement.</p>
+<div id="timeline" role="group" aria-label="Retained samples"></div>
+</section>
+<div class="grid">
+<section class="panel"><h2 class="truth">Evaluator truth and physical episode IDs</h2><p class="note muted">Evaluator-only physical episode IDs and boundaries. Candidates do not receive or reuse these labels.</p><div id="truth"></div></section>
+<section class="panel"><h2 class="observed">Capture, delivery and visible observations</h2><p class="note muted">Candidate-visible capture and delivery records. Delivery alone is not evidence of when an underlying episode began.</p><div id="observed"></div></section>
+<section class="panel"><h2 class="inferred">Incident proposals and association vetoes</h2><p class="note muted">A proposed incident label is independently generated and is not an authoritative physical episode ID. Neither an association nor an abstention grants execution authority.</p><div id="advice"></div></section>
+<section class="panel"><h2 class="observed">Bursts and budgets</h2><p class="note muted">More observations cost resources. Expired, exhausted and refused selections are retained rather than reinterpreted as sampling success.</p><div id="budget"></div></section>
+</div>
+<section class="panel full"><h2>Dependency and evidence graph</h2><p class="note muted">Fixture-declared dependencies inform hypothesis qualification but do not establish causation or physical independence.</p><div id="graph"></div></section>
+<section class="panel full"><h2>Campaign comparison</h2><p class="note muted">Outcomes are for declared synthetic scenarios; side-by-side results do not establish field performance.</p><div id="benchmark"></div></section>
+<section class="panel full"><h2>Convergence and accounting</h2><p class="note muted">Inspect time-step sensitivity and tracked stock/flow residuals separately from candidate observations and advisories.</p><div id="accounting"></div></section>
+<section class="panel full"><h2>Cold replay</h2><p class="note muted">Retained process outcomes, not fresh execution or restored permissions.</p><div id="restart"></div></section>
+</main>
+<footer>Evidence display only. This page does not verify the external manifest pin, run code, or grant authority.</footer>
+<script>
+"use strict";
+const by = id => document.getElementById(id);
+const el = (name,text,cls) => {
+  const node=document.createElement(name);
+  if(text!==undefined)node.textContent=String(text);
+  if(cls)node.className=cls;
+  return node;
+};
+const obj = value => value !== null && typeof value === "object" && !Array.isArray(value);
+const list = value => Array.isArray(value) ? value : [];
+const pick = (doc,...names) => names.map(k=>doc?.[k]).find(v=>v!==undefined);
+const exists = value => value!==undefined && value!==null;
+const scalar = value => exists(value) && typeof value!=="object";
+const toCell = value => !exists(value) ? "Not recorded" : typeof value==="object" ? JSON.stringify(value) : String(value);
+const label = key => String(key).replaceAll("_"," ");
+const present = value => Array.isArray(value) ? value.length>0 : obj(value) ? Object.values(value).some(present) : !!value;
+const MAX_BYTES=32*1024*1024, MAX_FILES=95, MAX_RUNS=256, MAX_ROWS=20000;
+const area=["truth","observed","advice","budget","benchmark","accounting","graph","restart"];
+let state=fresh(), sequence=0;
+function fresh(){return {runs:new Map(),reports:[],accounting:[],restart:[],audit:[],paired:[],graphs:[],forensics:[],episodes:[]};}
+function section(target,title,value,open=false){
+  if(!exists(value))return;
+  const box=el("details");box.open=open;
+  box.append(el("summary",title),el("pre",JSON.stringify(value,null,2)));
+  target.append(box);
+}
+function notice(target,text){target.append(el("p",text,"muted"));}
+function table(target,head,lines){
+  if(!lines.length)return;
+  const scroll=el("div",undefined,"scroll");scroll.tabIndex=0;
+  const tab=el("table"),header=el("thead"),hr=el("tr"),body=el("tbody");
+  for(const h of head){const th=el("th",h);th.scope="col";hr.append(th);}
+  header.append(hr);
+  for(const line of lines){
+    const tr=el("tr");
+    line.forEach((v,i)=>{const cell=el(i===0?"th":"td",toCell(v));if(!i)cell.scope="row";tr.append(cell);});
+    body.append(tr);
+  }
+  tab.append(header,body);scroll.append(tab);target.append(scroll);
+}
+const rowTime = row => pick(row,"tick","time","time_hours","hour","second","minute","sample","position","slot","substep");
+const validTime = value => typeof value==="number" && Number.isFinite(value) && value>=0 && value<=1e6;
+const rowTimeName = row => exists(row?.second)?"Second "+row.second:exists(row?.minute)?"Minute "+row.minute:exists(row?.tick)?"Tick "+row.tick:exists(row?.time_hours)?"Hour "+row.time_hours:exists(row?.hour)?"Hour "+row.hour:"Sample "+rowTime(row);
+const timeline = run => list(pick(run,"timeline","trace","rows","samples","ticks"));
+const rname = run => pick(run,"name","scenario","run_id","id");
+const rduration = run => pick(run,"hours","duration_hours","horizon");
+const rkey = run => JSON.stringify([rname(run),rduration(run) ?? null]);
+const rtitle = run => rname(run)+(exists(rduration(run))?" · "+rduration(run)+" h":"");
+const truth = row => pick(row,"truth","ground_truth","evaluator_truth","physical_truth");
+const observed = row => pick(row,"observed","observation","telemetry","packet","observations","candidate_visible");
+const advice = row => pick(row,"advisories","advisory","inferred","hypotheses","decisions","result","incidents","assessment","association");
+const gaps = row => pick(row,"gaps","gap","missing","quality","evidence_gaps") ?? pick(observed(row),"gaps","gap","missing","evidence_gaps");
+const burst = row => pick(row,"bursts","burst","burst_state","sampling","sampling_decision","acquisition");
+const candidateRows = row => Object.entries(observed(row) ?? {}).filter(([,v])=>obj(v) &&
+  ("arrivals" in v || "requests" in v || "remaining" in v || "burst_until" in v));
+function qualifiedArrivals(row){
+  return candidateRows(row).flatMap(([arm,x])=>list(x.arrivals).map(a=>[arm,a]));
+}
+function qualifiedGaps(row){
+  return qualifiedArrivals(row).filter(([,a])=>list(a?.assessment?.reasons).length || /shared|unknown|fault|jump|drift|freeze|reorder|gap/i.test(String(a?.reason ?? "")) ||
+    /gap|missing|stale|future|invalid|reject|unqualified|uncertain/i.test(String(a?.assessment?.status ?? a?.clock_status ?? "")));
+}
+function checkJson(value){
+  const queue=[[value,0]];
+  let seen=0;
+  while(queue.length){
+    const [x,depth]=queue.pop();
+    if(++seen>2_000_000 || depth>36)throw Error("JSON structure exceeds offline viewer limits.");
+    if(x!==null && typeof x==="object") for(const child of Object.values(x))queue.push([child,depth+1]);
+  }
+}
+function addRun(data,run){
+  const title=rname(run);
+  if(!obj(run) || typeof title!=="string" || !title.length || title.length>160 ||
+     (rduration(run)!==undefined && !validTime(rduration(run))))throw Error("Missing or invalid run identity.");
+  const key=rkey(run), prior=data.runs.get(key);
+  const combined=new Map(timeline(prior).map(row=>[rowTime(row),row]));
+  let last=-1;
+  for(const row of timeline(run)){
+    const t=rowTime(row);
+    if(!obj(row) || !validTime(t) || t<=last)throw Error("Retained positions must be nonnegative and strictly increasing within each file.");
+    last=t;
+    if(combined.has(t) && JSON.stringify(combined.get(t))!==JSON.stringify(row))throw Error("Conflicting retained position: "+rtitle(run));
+    combined.set(t,row);
+  }
+  if(combined.size>MAX_ROWS)throw Error("Run exceeds retained sample limit.");
+  data.runs.set(key,{...prior,...run,timeline:[...combined.values()].sort((a,b)=>rowTime(a)-rowTime(b))});
+}
+function admit(data,doc){
+  checkJson(doc);
+  const pairedKeys=["total_pairs","both_correct","resolved_worlds","incorrect_confident","reference_available_worlds","accuracy_percent","resolution_percent","pairs"];
+  if(obj(doc) && !("schema" in doc) && pairedKeys.length===Object.keys(doc).length && pairedKeys.every(k=>k in doc) &&
+      Number.isSafeInteger(doc.total_pairs) && Array.isArray(doc.pairs) && doc.pairs.length===doc.total_pairs){
+    data.paired.push(doc);return;
+  }
+  if(!obj(doc) || typeof doc.schema!=="string")throw Error("Expected a versioned Relapse Association report.");
+  const match=/^orion\.(?:first-)?(?:relapse-association|relapse-horizon|relapse|association|clock-independence|independent-time)\.([a-z-]+)[./]v1$/.exec(doc.schema);
+  if(!match)throw Error("Unknown or unsupported Relapse Association schema.");
+  const kind=match[1];
+  if(["restart","replay","cold-evidence","cold-relapse-evidence","cold-association-evidence","cold-clock-evidence","cold-independence-evidence","cold-temporal-evidence","cold-corroboration-evidence","cold-restart-evidence"].includes(kind)){data.restart.push(doc);return;}
+  if(["temporal-forensics","forensics","historical-regressions","association-forensics","clock-forensics","forensic-reconstruction"].includes(kind)){data.forensics.push(doc);return;}
+  if(["episodes","physical-episodes","evaluator-episodes","episode-registry","association-audit"].includes(kind)){data.episodes.push(doc);return;}
+  if(["registry","clock-graph","graph","dependency-graph","topology"].includes(kind)){data.graphs.push(doc);return;}
+  if(["convergence","integration-convergence","integration-study","numerical-study","duration-reconstruction","accounting","validation","subhour","refinement"].includes(kind)){data.accounting.push(doc);return;}
+  if(["paired-order","paired-worlds","paired"].includes(kind)){data.paired.push(doc);return;}
+  if(["raw-alarm-audit","alarm-audit","raw-alarms","alarms","alarm-record"].includes(kind)){data.audit.push(...list(doc.runs));return;}
+  if(!["campaign","timeline","trace","run","per-run-metrics","run-metrics","metrics","benchmark","summary","integrated"].includes(kind))throw Error("This report is not a viewer input.");
+  const runs=pick(doc,"runs","scenarios","missions");
+  if(Array.isArray(runs))for(const run of runs)addRun(data,run);
+  else if(rname(doc) && timeline(doc).length)addRun(data,doc);
+  else if(!exists(pick(doc,"benchmark","comparison","metrics")))throw Error("No run or summary records in this report.");
+  data.reports.push(doc);
+}
+function renderBenchmark(run){
+  const target=by("benchmark");
+  const campaign=state.reports.find(x=>exists(pick(x,"benchmark","comparison","approaches","methods")));
+  const raw=pick(campaign,"benchmark","comparison","approaches","methods");
+  const metrics=pick(raw,"candidates","methods","approaches") ?? raw;
+  if(obj(metrics)){
+    const names=Object.keys(metrics).filter(k=>obj(metrics[k])).slice(0,16);
+    const keys=[...new Set(names.flatMap(k=>Object.keys(metrics[k])))].filter(k=>names.some(name=>scalar(metrics[name][k])));
+    if(keys.length)table(target,["Metric",...names],keys.slice(0,48).map(k=>[label(k),...names.map(m=>scalar(metrics[m][k])?metrics[m][k]:null)]));
+  }
+  section(target,"Research disposition and promotion gates",pick(campaign,"disposition","promotion","status"),true);
+  section(target,"Measured acceptance gates",pick(campaign,"gates","promotion_gates","acceptance"),true);
+  section(target,"Association quality and excluded/unknown cases",pick(campaign,"association","association_outcomes","association_metrics","matching"),true);
+  section(target,"Scoring rules and experimental limits",pick(campaign,"criteria","rules","limits","thresholds"));
+  section(target,"Declared credit contract",campaign?.credits_contract);
+  section(target,"Timing, bursts, sampling and budgets",pick(campaign,"observation_cost","observation_costs","costs","sampling","timing","acquisition","budget","budgets","bursts"),true);
+  section(target,"Integrity and uncertainty totals",pick(campaign,"integrity","dependence"));
+  section(target,"Paired association lab summary",campaign?.paired);
+  section(target,"Selected run metrics",pick(run,"metrics","scores","benchmark","summary"));
+  section(target,"Complete retained comparison",raw);
+  for(const doc of state.paired){
+    section(target,"Paired association lab (scope and counts)",
+      Object.fromEntries(Object.entries(doc).filter(([k])=>k!=="pairs")),true);
+    for(const [i,pair] of list(pick(doc,"pairs","rows")).slice(0,100).entries()){
+      const pane=el("details");pane.append(el("summary","Association pair "+(i+1)+" · "+label(pair?.partition ?? pair?.group ?? pair?.kind ?? "unlabeled")));
+      table(pane,["World","Evaluator episode class","Primary view only","Candidate-visible evidence","Candidate finding"],
+        list(pair?.worlds).map((world,i)=>[i+1,world?.truth,world?.primary ?? world?.baseline ?? pair?.base,world?.candidate ?? world?.view,world?.result]));
+      target.append(pane);
+    }
+  }
+  for(const doc of state.forensics){
+    section(target,"Consumed prior regressions (not held-out trials)",{
+      failed_gate_count:doc.failed_gate_count ?? Object.keys(doc.failures ?? {}).length,prior_disposition:doc.prior_disposition,
+      prior_manifest_sha256:doc.prior_manifest_sha256,scope:doc.use ?? doc.usage,limitations:doc.limits ?? doc.evidence_limits
+    },true);
+    for(const [name,x] of Object.entries(doc.failures ?? {}).slice(0,64))section(target,"Prior gate failure · "+label(name),x);
+    section(target,"Historical event cases (not a new benchmark)",doc.event_cases);
+    section(target,"Complete prior gate reconstruction",doc);
+  }
+  if(!target.childNodes.length)notice(target,"No campaign comparison loaded.");
+}
+function graphRecords(doc){
+  const graph=pick(doc,"dependency_graph","clock_graph","registry","topology","graph") ?? doc;
+  const edges=pick(graph,"edges","dependencies","links");
+  if(Array.isArray(edges)){
+    return edges.flatMap(e=>Array.isArray(e)&&e.length>=2?[[e[0],e[1],e[2]]]:obj(e)?
+      [[pick(e,"child","from","source","node"),pick(e,"parent","to","target","dependency"),pick(e,"kind","type","label")]]:[]);
+  }
+  const nodes=pick(graph,"nodes","vertices","sources") ?? graph;
+  const values=Array.isArray(nodes)?nodes:obj(nodes)?Object.entries(nodes).map(([id,v])=>({id,...(obj(v)?v:{parents:v})})):[];
+  return values.flatMap(node=>list(pick(node,"parents","dependencies","upstream","requires")).map(parent=>[
+      pick(node,"id","name","source"),parent,pick(node,"kind","type")]));
+}
+function renderGraph(run,row){
+  const target=by("graph"), campaign=state.reports.find(x=>exists(pick(x,"dependency_graph","clock_graph","registry","topology","graph","dependencies")));
+  const graph=pick(row,"clock_graph","graph","dependency_graph","registry","topology") ??
+              pick(run,"dependency_graph","clock_graph","registry","topology","graph") ??
+              pick(campaign,"dependency_graph","clock_graph","registry","topology","graph","dependencies");
+  const sources=[...(exists(graph)?[Array.isArray(graph)?{edges:graph}:graph]:[]),...state.graphs];
+  for(const doc of sources){
+    const edges=graphRecords(doc).filter(([a,b])=>exists(a)&&exists(b)).slice(0,160);
+    if(edges.length){
+      const path=el("ul");
+      for(const [a,b,kind] of edges){
+        const link=el("li");
+        link.append(el("span",toCell(a)),el("span"," depends on ","inferred"),el("span",toCell(b)));
+        if(exists(kind))link.append(el("span"," ("+toCell(kind)+")","muted"));
+        path.append(link);
+      }
+      target.append(path);
+    }
+    section(target,"Retained dependency and trust registry",doc,!edges.length);
+  }
+  section(target,"Per-position clock independence and veto record",pick(row,"independence","lineage","clock_lineage","dependency_checks","checks","clock_assessments"),true);
+  if(!target.childNodes.length)notice(target,"No dependency graph loaded.");
+}
+function renderAccounting(run,row){
+  const target=by("accounting");
+  section(target,"Selected sample accounting",pick(row,"accounting","balance","ledger","residuals"));
+  section(target,"Selected run accounting",pick(run,"accounting","balance","ledger","residuals"),true);
+  const all=[...state.accounting,...state.reports.filter(x=>exists(pick(x,"convergence","accounting","conservation","numerics","duration_reconstruction")))];
+  for(const entry of all){
+    const summary=pick(entry,"convergence","accounting","conservation","numerics","duration_reconstruction","summary","metrics");
+    const analysis=summary ?? entry;
+    if(obj(analysis.counts) && "reconstructed" in analysis.counts){
+      table(target,["Duration reconstruction measure","Count"],Object.entries(analysis.counts).map(([k,v])=>[label(k),v]));
+      section(target,"Reference and reconstructed hazard-second comparison",{same_hazard_seconds:analysis.same_hazard_seconds,
+        prior_difference:analysis.prior_difference,corrected_difference:analysis.corrected_difference,comparison_basis:analysis.comparison_basis},true);
+    }
+    const numerical=Array.isArray(analysis.runs)?analysis:pick(analysis,"convergence","integration","time_step_comparison") ?? analysis;
+    for(const [horizon,value] of Object.entries(numerical).filter(([,v])=>Array.isArray(v?.runs))){
+      target.append(el("h3",horizon+" h modeled horizon"));
+      table(target,["Resolution","Modeled duration","Integration steps","Step sizes","Maximum absolute residual"],
+        value.runs.slice(0,30).map(x=>[x.resolution,x.seconds ?? x.minutes,x.steps,x.step_sizes,x.absolute_residual_max]));
+      table(target,["Resolution","Absolute end-stock error","Peak signal error","Reference-only hazard absent"],
+        list(value.comparisons).map(x=>[x.resolution,x.absolute_end_stock_error,x.peak_signal_error,x.first_minute_model_hazard_absent_at_resolution]));
+    }
+    if(Array.isArray(numerical.runs) && numerical.runs.some(x=>obj(x) && "resolution" in x)){
+      table(target,["Resolution","Modeled duration","Integration steps","Step sizes","Maximum absolute residual"],
+        numerical.runs.slice(0,30).map(x=>[x.resolution,x.seconds ?? x.minutes,x.steps,x.step_sizes,x.absolute_residual_max]));
+    }
+    if(!Array.isArray(numerical.results) && Array.isArray(numerical.comparisons)){
+      table(target,["Resolution","Absolute end-stock error","Peak signal error","Reference-only hazard absent"],
+        numerical.comparisons.slice(0,30).map(x=>[x.resolution,x.absolute_end_stock_error,x.peak_signal_error,x.first_minute_model_hazard_absent_at_resolution]));
+    }
+    const studies=Array.isArray(numerical.results)?[numerical]:Object.values(numerical).filter(v=>Array.isArray(v?.results));
+    for(const study of studies){
+      table(target,["Resolution","Modeled seconds","Integration steps","Fast hazard episodes","Exact residuals"],
+        study.results.slice(0,30).map(x=>[x.resolution,x.seconds,x.steps,x.fast_hazard_episodes,x.exact_residuals]));
+      table(target,["Resolution","Absolute unmet delta","Hazard episode delta","Slow end-stock delta"],
+        list(study.comparisons).map(x=>[x.resolution,x.absolute_unmet_delta,x.hazard_episode_delta,x.slow_end_stock_delta]));
+    }
+    section(target,"Observed convergence or conservation metrics",summary,true);
+    section(target,"Complete convergence / accounting evidence",entry,!exists(summary));
+  }
+  if(!target.childNodes.length)notice(target,"No convergence or accounting report loaded.");
+}
+function renderRestart(){
+  const target=by("restart");
+  for(const doc of state.restart){
+    const raw=pick(doc,"cases","comparisons","restarts","experiments");
+    const rows=Array.isArray(raw)?raw:obj(raw)?Object.entries(raw).map(([name,x])=>({name,...(obj(x)?x:{result:x})})):[];
+    for(const test of rows.slice(0,100)){
+      const matched=pick(test,"same_bytes_as_uninterrupted","matches","exact_match");
+      section(target,(pick(test,"name","id","case","scenario") ?? "Restart case")+(matched===true?" · exact match":matched===false?" · discrepancy":""),test);
+    }
+    const findings=Object.fromEntries(Object.entries(doc).filter(([k,v])=>scalar(v)||["limitations","limits","current_authority"].includes(k)));
+    section(target,"Replay findings and authority limits",findings,true);
+    section(target,"Complete cold replay evidence",doc);
+  }
+  if(!target.childNodes.length)notice(target,"No cold replay evidence loaded.");
+}
+function renderTimeline(run,index){
+  const target=by("timeline");target.replaceChildren();
+  const rows=timeline(run),n=Math.max(1,Math.ceil(rows.length/100));
+  for(const [i,row] of rows.entries()){
+    if(i%n && i!==index && i!==rows.length-1)continue;
+    const hazard=present(pick(truth(row),"hazard","hazards","active","episodes","faults","direct","injections"));
+    const gap=present(gaps(row)) || qualifiedGaps(row).length>0 || inferenceRows(row).some(([, ,x])=>/missing|refus|conflict|duplicate|delay|unknown|veto|abstain|unavailable/i.test(String(x.status)));
+    const activeBurst=burst(row);
+    const b=present(obj(activeBurst)?pick(activeBurst,"active","acquired","burst","started","granted"):activeBurst) || candidateRows(row).some(([,x])=>x.burst===true || (x.burst===undefined && validTime(x.burst_until) && x.burst_until>(x.receiver_now ?? rowTime(row))));
+    const a=inferenceRows(row).some(([, ,y])=>y.declared || y.relapse || y.event || y.kind || y.incident_id || /advis|corroborat|hazard_supported|support/i.test(String(y.status)));
+    const [mark,style]=hazard?["H","truth"]:gap?["G","warn"]:b?["B","observed"]:a?["A","inferred"]:["·","muted"];
+    const button=el("button",mark,style);button.type="button";
+    button.setAttribute("aria-label",rowTimeName(row)+(hazard?", hazard":"")+(gap?", evidence gap":"")+(b?", burst":"")+(a?", advisory":""));
+    if(i===index)button.setAttribute("aria-current","true");
+    button.addEventListener("click",()=>{by("tick").selectedIndex=i;render();target.querySelector('[aria-current="true"]')?.focus();});
+    target.append(button);
+  }
+}
+function episodeRows(value){
+  if(Array.isArray(value))return value;
+  if(!obj(value))return [];
+  return Object.entries(value).flatMap(([family,v])=>Array.isArray(v)?v.map(x=>obj(x)?{family,...x}:{family,id:x}):
+    obj(v)?[{family,...v}]:exists(v)?[{family,id:v}]:[]);
+}
+function renderEpisodes(run,row){
+  const target=by("truth");
+  const current=pick(truth(row),"physical_episodes","episodes","episode_ids","episode_id","episode","physical_episode");
+  const rows=episodeRows(current);
+  if(rows.length)table(target,["Family","Physical episode ID","Evaluator onset","Evaluator end","Class"],rows.slice(0,90).map(x=>[
+    x?.family,pick(x,"physical_episode_id","physical_id","episode_id","id"),pick(x,"onset","start","start_second"),
+    pick(x,"end","stop","end_second"),pick(x,"classification","kind","type")]));
+  section(target,"Physical episode identities (evaluator-only)",current,true);
+  section(target,"Boundary and active hazard evidence",pick(truth(row),"boundaries","event_boundaries","relapse","active_episode_ids"));
+  for(const doc of state.episodes){
+    const archive=list(doc.runs).find(x=>run && rkey(x)===rkey(run));
+    if(archive) section(target,"Selected run authoritative episode registry",archive);
+    else if(!list(doc.runs).length)section(target,"Evaluator episode registry",doc);
+  }
+}
+function inferenceRows(row){
+  return Object.entries(advice(row) ?? {}).flatMap(([arm,value])=>Array.isArray(value)?
+    value.filter(obj).map(x=>[arm,x.family,x]):obj(value)?
+    Object.entries(value).filter(([,x])=>obj(x)).map(([family,x])=>[arm,family,x]):[]);
+}
+function renderAssociations(row){
+  const target=by("advice");
+  const records=pick(row,"associations","association","competing_hypotheses","incident_proposals");
+  section(target,"Independent association proposals and rival hypotheses",records,true);
+  for(const [arm,family,x] of inferenceRows(row).slice(0,64)){
+    section(target,arm+" · "+family+" hypotheses and evidence",pick(x,"hypotheses","alternatives")===undefined?undefined:{hypotheses:x.hypotheses,evidence:x.evidence,evidence_digest:x.evidence_digest,candidate_id:x.incident_id});
+  }
+}
+function render(){
+  for(const id of area)by(id).replaceChildren();
+  const run=[...state.runs.values()][by("run").selectedIndex], i=by("tick").selectedIndex;
+  const rows=timeline(run), row=rows[i];
+  by("context").textContent=run?"· "+rtitle(run)+(row?" / "+rowTimeName(row):""):"";
+  by("prev").disabled=!row || i===0;by("next").disabled=!row || i===rows.length-1;
+  renderTimeline(run,i);
+  renderEpisodes(run,row);
+  section(by("truth"),"Physical evaluator record",truth(row),true);
+  section(by("truth"),"Evaluator raw-limit truth",truth(row)?.raw_limits);
+  section(by("truth"),"Evaluator scenario and event schedule",pick(run,"events","schedule","faults","injections"));
+  table(by("observed"),["Arm","Family","Measurement ID","Value","Channel / source","Capture","Delivery / receiver arrival","Valid interval","Reason"],qualifiedArrivals(row).slice(0,96).map(([arm,a])=>[
+    arm,a?.family ?? a?.channel,a?.measurement_id,pick(a,"value","score"),[pick(a,"clock","source"),a?.role].filter(exists).join(" / "),pick(a,"capture","capture_second","acquired_at","capture_interval"),pick(a,"receipt","delivery","delivery_second","arrival","received_at"),a?.interval ?? a?.assessment?.interval,a?.reason]));
+  section(by("observed"),"Candidate-visible packet",observed(row),true);
+  section(by("observed"),"Gaps and rejected observations",gaps(row),true);
+  table(by("advice"),["Arm","Family","Proposed incident ID","Status","Association","Dependency","Acquired interval","Onset interval","Duration interval"],
+    inferenceRows(row).map(([arm,family,x])=>[arm,family,pick(x,"incident_id","candidate_id","proposed_id","association_id"),x.status,pick(x,"association","order","classification"),x.dependency_status,x.acquired_interval ?? x.interval,x.onset_interval ?? x.onset ?? x.event?.onset_interval,x.duration_interval ?? x.duration ?? x.event?.duration_interval]));
+  renderAssociations(row);
+  section(by("advice"),"Inferred states and advisory outputs",advice(row),true);
+  section(by("advice"),"Order, latency and corroboration",pick(row,"timing","timesteps","latency","corroboration","history","vetoes","checks"),true);
+  section(by("advice"),"Recorded raw alarms and deterministic limits",pick(row,"raw_alarms","alarms","deterministic_limits"));
+  const audit=run && state.audit.find(x=>rkey(x)===rkey(run));
+  section(by("advice"),"Run-level raw audit",audit);
+  table(by("budget"),["Arm","Requests at this sample","Remaining credits","Receiver-local now","Burst expiry (receiver clock)"],
+    candidateRows(row).map(([arm,x])=>[arm,list(x.requests).length,x.remaining,x.receiver_now,x.burst_until]));
+  if(candidateRows(row).some(([,x])=>list(x.requests).length))
+    section(by("budget"),"Reported sampling requests",Object.fromEntries(candidateRows(row).map(([arm,x])=>[arm,x.requests])),true);
+  section(by("budget"),"Burst selection and refusals",burst(row),true);
+  section(by("budget"),"Sample and source costs",pick(row,"budget","budgets","cost","costs","credits"),true);
+  section(by("budget"),"Run budget and cost totals",pick(run,"budget","budgets","spending","acquisition","cost"));
+  renderBenchmark(run);renderGraph(run,row);renderAccounting(run,row);renderRestart();
+  for(const id of area)if(!by(id).childNodes.length)notice(by(id),row?"Not recorded at this position.":"No retained sample selected.");
+}
+function chooseRun(){
+  const run=[...state.runs.values()][by("run").selectedIndex], rows=timeline(run);
+  by("tick").replaceChildren(...(rows.length?rows.map(x=>el("option",rowTimeName(x))):[el("option","No trace loaded")]));
+  by("tick").disabled=!rows.length;render();
+}
+function reset(){
+  state=fresh();by("run").replaceChildren(el("option","No run loaded"));by("run").disabled=true;chooseRun();
+}
+by("files").addEventListener("change",async()=>{
+  const action=++sequence, files=Array.from(by("files").files), status=by("status");
+  reset();status.className="muted";
+  if(!files.length){status.textContent="No files selected.";return;}
+  try{
+    if(files.length>MAX_FILES || files.reduce((n,f)=>n+f.size,0)>MAX_BYTES)throw Error("Selection exceeds 95 files or 32 MiB.");
+    const data=fresh();
+    for(const file of files){
+      let report;try{report=JSON.parse(await file.text());}catch{throw Error("Could not parse JSON: "+file.name);}
+      admit(data,report);
+    }
+    if(action!==sequence)return;
+    const runs=[...data.runs.values()];
+    if(runs.length>MAX_RUNS || runs.reduce((n,r)=>n+timeline(r).length,0)>MAX_ROWS)throw Error("Selection exceeds run or sample limits.");
+    state=data;
+    if(runs.length){
+      const select=by("run");
+      select.replaceChildren(...runs.map(r=>el("option",rtitle(r))));
+      select.disabled=false;select.selectedIndex=Math.max(0,runs.findIndex(r=>timeline(r).length));chooseRun();
+    }else render();
+    status.textContent="Loaded "+files.length+" local file(s), "+runs.length+" run(s). Display only; not integrity-verified.";
+  }catch(error){
+    if(action!==sequence)return;
+    reset();status.className="warn";status.textContent="Refused: "+error.message;
+  }
+});
+by("run").addEventListener("change",chooseRun);
+by("tick").addEventListener("change",render);
+by("prev").addEventListener("click",()=>{if(!by("prev").disabled){by("tick").selectedIndex--;render();}});
+by("next").addEventListener("click",()=>{if(!by("next").disabled){by("tick").selectedIndex++;render();}});
+reset();
+</script>
+</body>
+</html>

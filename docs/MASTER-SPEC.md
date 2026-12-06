@@ -123,3 +123,7 @@ The additive `orion.discrimination` layer uses a two-element set of physically p
 ## Clock-domain assurance and subminute power research
 
 [First Clock Independence](FIRST-CLOCK-INDEPENDENCE.md) adds an explicit synthetic feeder and service buffer on the inherited minute habitat. Timestamp qualification, lineage overlap, uncertainty and event-to-episode matching remain a separate non-actuating layer. Edge-known integration schedules are evaluator-only; the candidate receives only delivered observations. Neither exact conservation nor declared disjoint clocks proves real hardware behavior, physical independence or readiness. See [validation](FIRST-CLOCK-INDEPENDENCE-VALIDATION.md).
+
+## Acquisition-bound incident association
+
+[First Relapse Association](FIRST-RELAPSE-ASSOCIATION.md) separates stable evaluator episodes from candidate incident hypotheses and capture from delivery. Corroboration never grants control authority. A record match is not proof of a physical recurrence. See [validation](FIRST-RELAPSE-ASSOCIATION-VALIDATION.md).
