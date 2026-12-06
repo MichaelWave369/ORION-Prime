@@ -109,3 +109,7 @@ The council reports are recorded but do not yet vote on or control the optimizer
 - [Initial evidence](docs/VALIDATION.md)
 
 Existing MIT license retained. No external project integration or flight qualification implied.
+
+### First Temporal Corroboration (Operation 11)
+
+The [temporal architecture](docs/FIRST-TEMPORAL-CORROBORATION.md) advances a separate fixed-point synthetic habitat at minute and coarser steps without interpolation. See the [validation record](docs/FIRST-TEMPORAL-CORROBORATION-VALIDATION.md) and [offline read-only station](docs/first-temporal-corroboration-observatory.html). The observer is **not promoted**; this adds no execution authority.
