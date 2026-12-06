@@ -60,6 +60,10 @@ A simulation-only incident ledger separates direct faults, persistent damage, po
 
 Independent simulated witnesses distinguish apparent restoration from verified recovery; a separate monitor tracks relapse. Integrated cold-process replay matched the uninterrupted simulation. The verifier is **not promoted**: held-out recovery and relapse improved, but the predeclared gates did not all pass. See the [experiment](docs/FIRST-RECOVERY.md), [validation](docs/FIRST-RECOVERY-VALIDATION.md), and [offline Recovery Observatory](docs/first-recovery-observatory.html). No new authority.
 
+## Operation First Witness Integrity
+
+The experimental witness verifier distinguishes recorded lineage, evidence integrity and physical truth. It rejects altered fixture graphs and separates evidence loss from relapse, but hidden common dependencies and missed recoveries keep it **not promoted**. See the [design](docs/FIRST-WITNESS-INTEGRITY.md), [validation](docs/FIRST-WITNESS-INTEGRITY-VALIDATION.md), and [offline Observatory](docs/first-witness-integrity-observatory.html). No new authority.
+
 ## Run locally
 
 Requires Python 3.12+; no packages or network needed after checkout.
