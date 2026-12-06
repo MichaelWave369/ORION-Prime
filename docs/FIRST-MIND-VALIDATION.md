@@ -98,3 +98,12 @@ rerun on a genuinely new holdout with missing-data and drift-specific
 metrics. First Council could then carry separate forecast, provenance,
 abstention and authorization evidence, without delegating control. No
 external integration, hardware qualification or production decision follows.
+
+### Windows checkout correction
+
+The first hosted Windows 3.12 job refused the dataset manifest with a byte
+hash mismatch after checkout. Git's Windows line-ending conversion can
+change these pinned files even though JSON semantics remain unchanged.
+The exact-file verifier is intentionally unchanged. The PR now disables
+end-of-line conversion for this evidence directory; the original evidence
+and manifest pins remain byte-identical.
