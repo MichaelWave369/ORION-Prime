@@ -44,6 +44,10 @@ The growing modes delay unmet metabolic demand in some runs, but neither sustain
 
 ORION Ecologist fits horizon-specific forecasts to synthetic First Garden missions. Ridge improved over persistence on held-out data but lost to nominal physics, so the trained model is **not promoted**. See the [offline commands and architecture](docs/FIRST-MIND.md), [validation](docs/FIRST-MIND-VALIDATION.md), and [Predictive Observatory](docs/first-mind-observatory.html). Forecasts never grant execution authority.
 
+## Operation First Council
+
+Nine bounded specialists explain competing synthetic plans, including explicit abstentions and refusals. Independent Guardian checks admit fixture plans only; no effects are applied. See the [Council contract](docs/FIRST-COUNCIL.md), [validation](docs/FIRST-COUNCIL-VALIDATION.md), and [offline Observatory](docs/first-council-observatory.html).
+
 ## Run locally
 
 Requires Python 3.12+; no packages or network needed after checkout.

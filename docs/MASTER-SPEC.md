@@ -84,3 +84,13 @@ deterministic Garden authority gate is unchanged. Counterfactuals are
 separate simulator experiments, not learned recommendations or requests for
 permission. A future council interface may carry evidence and abstentions
 without treating a model output as a grant.
+
+## First Council implementation checkpoint
+
+[First Council](FIRST-COUNCIL.md) adds a synthetic-only coordination layer:
+immutable world evidence, bounded proposals, deterministic primary/shadow
+ranking, an independent Guardian, and exact decision receipts. A test-only
+operator fixture can admit a plan but never cause an effect. This local
+contract borrows Vibe's separation of intent, policy and approval without
+claiming Vibe interoperability. First Mind's checkpoints and policy stay
+unchanged; the separate equal-telemetry hybrid was not promoted.
