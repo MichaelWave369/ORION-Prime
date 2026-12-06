@@ -117,3 +117,7 @@ The [temporal architecture](docs/FIRST-TEMPORAL-CORROBORATION.md) advances a sep
 ### First Clock Independence (Operation 12)
 
 [Research design](docs/FIRST-CLOCK-INDEPENDENCE.md), [results and replay](docs/FIRST-CLOCK-INDEPENDENCE-VALIDATION.md), and the [read-only offline Observatory](docs/first-clock-independence-observatory.html) cover clock lineage, subminute synthetic power-loss experiments and exact checkpoint replay. No advisory is promoted and no execution authority is created.
+
+### First Relapse Association (Operation 13)
+
+[Design](docs/FIRST-RELAPSE-ASSOCIATION.md), [validation and replay](docs/FIRST-RELAPSE-ASSOCIATION-VALIDATION.md), and the [offline, read-only Observatory](docs/first-relapse-association-observatory.html) separate evaluator episodes, receipt and capture time, and competing incident hypotheses. Simulation only; no promotion or authority.

@@ -14,3 +14,4 @@ docs/evidence/first-witness-integrity/*.json -text
 docs/evidence/first-discriminating-observation/*.json -text
 docs/evidence/first-temporal-corroboration/*.json -text
 docs/evidence/first-clock-independence/*.json -text
+docs/evidence/first-relapse-association/*.json -text
