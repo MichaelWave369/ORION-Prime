@@ -34,3 +34,12 @@ jobs:
           python -m orion.crisis reproduce --bundle docs/evidence/first-crisis --manifest-sha256 e67d589d87c7bb34e05699d40d5d58ed551af13c75f98792d7d73210a5c4c611
           rustc --edition 2021 -D warnings -O native/first-crisis/main.rs -o "$RUNNER_TEMP/orion-crisis-watchdog"
           python native/first-crisis/check.py --binary "$RUNNER_TEMP/orion-crisis-watchdog"
+      - name: First Assurance exact Linux report and cold process replay
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: python -m orion.assurance reproduce --bundle docs/evidence/first-assurance --manifest-sha256 218f1f6c1bb81d70206a22780df32e8e1898881c0a66d127ee7c3847b1bfeda4
+      - name: First Assurance Rust and Python monitor parity
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        shell: bash
+        run: |
+          rustc --edition 2021 -D warnings -O native/first-assurance/main.rs -o "$RUNNER_TEMP/orion-assurance-probe"
+          python native/first-assurance/check.py --binary "$RUNNER_TEMP/orion-assurance-probe"

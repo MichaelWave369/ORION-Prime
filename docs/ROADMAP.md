@@ -1,4 +1,4 @@
-# Nine operations — proposed gates
+# Operations and proposed gates
 
 No later work is authorized by passing an earlier test. First Vessel is the merged reference implementation. First Breath and First Garden have experimental implementations; physical calibration and independent acceptance criteria remain open. Later gates are proposed.
 
@@ -10,9 +10,10 @@ No later work is authorized by passing an earlier test. First Vessel is the merg
 | 04 | First Mind | fitted offline specialist and held-out evaluation retained; not promoted over nominal physics; see [validation](FIRST-MIND-VALIDATION.md) |
 | 05 | First Council | nine typed specialist services, arbitration, expiring intents, deterministic conflict resolutions, spoof/replay denials |
 | 06 | First Crisis | seeded fault campaigns, cascading failures, independent watchdog/fallback experiments, multi-failure coverage and unresolved hazards |
-| 07 | First Colony | simulated crew workflows, consent, accessible controls, manual authority, delayed ground communication |
-| 08 | First Voyage | 369-day and accelerated mission studies, aging/spares, mission scorecards, independent replay and no hidden breaches |
-| 09 | First Habitat | separately authorized, professionally assessed unoccupied non-hazardous lab testbed; no occupied/flight operation implied |
+| 07 | First Assurance | incident correlation, raw audit, independent stop witnesses, fresh held-out comparisons, isolated process/journal recovery; recovery promotion gate not met |
+| 08 | First Colony | simulated crew workflows, consent, accessible controls, manual authority, delayed ground communication |
+| 09 | First Voyage | 369-day and accelerated mission studies, aging/spares, mission scorecards, independent replay and no hidden breaches |
+| 10 | First Habitat | separately authorized, professionally assessed unoccupied non-hazardous lab testbed; no occupied/flight operation implied |
 
 ## Proposed PHI369 boundaries
 
@@ -44,3 +45,5 @@ First Mind adds a separate Rust raw score parity experiment only. It does not im
 First Council adds a deterministic plan-only experiment and a shadow ranking alternative. Guardian refusal, exact evidence and unknown states stay separate from authority. The equal-telemetry forecasting follow-up did not promote a learned model. See [First Council](FIRST-COUNCIL.md) and [its validation](FIRST-COUNCIL-VALIDATION.md).
 
 First Crisis adds nine fault families, shadow comparison, watchdog parity and exact cold restart of the simulation. Its monitoring variant was not promoted. See [First Crisis validation](FIRST-CRISIS-VALIDATION.md). Further assurance experiments require separate review.
+
+First Assurance is a separately scoped research comparison. The candidate is **not promoted**: it detected more episodes but declared some recoveries before the simulator's independent recovery criterion. The next recommended slice, **First Recovery**, should harden recovery witnesses and test a fresh independently designed blind benchmark with weaker and shared-failure instruments. It does not authorize First Colony or physical testing. See [First Assurance validation](FIRST-ASSURANCE-VALIDATION.md).

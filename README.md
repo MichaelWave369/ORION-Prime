@@ -52,6 +52,10 @@ Nine bounded specialists explain competing synthetic plans, including explicit a
 
 Seeded cascading failures, telemetry-only Council comparisons, an independent watchdog and exact isolated-process checkpoint recovery. The watchdog improved held-out detection but raised more out-of-window alarms; the approach is **not promoted**. See the [research design](docs/FIRST-CRISIS.md), [validation](docs/FIRST-CRISIS-VALIDATION.md), and [offline Observatory](docs/first-crisis-observatory.html).
 
+## Operation First Assurance
+
+A simulation-only incident ledger separates direct faults, persistent damage, possible cascades and uncertain observations. The new approach reduced repeated alerts but issued premature recovery claims, so it is **not promoted**. See the [experiment](docs/FIRST-ASSURANCE.md), [validation and replay instructions](docs/FIRST-ASSURANCE-VALIDATION.md), and [offline Observatory](docs/first-assurance-observatory.html). The independent monitor issues no authority.
+
 ## Run locally
 
 Requires Python 3.12+; no packages or network needed after checkout.

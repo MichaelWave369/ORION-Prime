@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-lPTOacayD56KO8bdAkmvawGN6bFraImzFUbUs+KyNNE='; base-uri 'none'; form-action 'none'">
+<title>ORION-Prime · Assurance Observatory</title>
+<style>
+:root{color-scheme:dark;--bg:#10101a;--surface:#1b1c2c;--text:#f6f3ff;--muted:#c6bfd4;--line:#484362;--violet:#dcc0ff;--cyan:#85eadf;--gold:#ffcc85;--pink:#ffc1cf}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at top right,#39204c 0%,var(--bg) 40%);color:var(--text);font:1rem/1.5 system-ui,sans-serif}
+header,main,footer{width:min(100% - 2rem,1220px);margin-inline:auto} header{padding:clamp(1.8rem,6vw,4rem) 0 1.1rem}
+h1,h2,h3,p{margin-top:0;overflow-wrap:anywhere} h1{font-size:clamp(2.2rem,7vw,4.6rem);line-height:1;letter-spacing:-.058em;margin-bottom:.6rem}
+h2{font-size:1.22rem;margin-bottom:.45rem} h3{font-size:1rem;margin-bottom:.3rem} p{margin-bottom:.8rem}
+.eyebrow{font:700 .79rem/1.5 ui-monospace,monospace;color:var(--violet);letter-spacing:.13em;text-transform:uppercase}
+.muted,.empty{color:var(--muted)} .truth{color:var(--gold)} .observed{color:var(--cyan)} .inferred{color:var(--violet)} .warn{color:var(--pink)}
+.tags{display:flex;gap:.45rem;flex-wrap:wrap} .tag{border:1px solid var(--line);border-radius:2rem;padding:.1rem .55rem;font-size:.84rem}
+.panel{min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:.74rem;padding:.85rem 1rem}
+.grid{display:grid;gap:.8rem;margin:.8rem 0 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.controls{display:grid;gap:.65rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+label{display:block;font-weight:650;margin-bottom:.2rem}
+input,select,button{width:100%;min-width:0;padding:.44rem .5rem;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:.4rem;font:inherit}
+button{cursor:pointer} button:disabled,select:disabled{cursor:default;color:var(--muted)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px} #status{min-height:1.5rem;margin:.45rem 0 0}
+#step{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.35rem}
+.full{margin-top:.8rem}
+.table-wrap{max-width:100%;overflow:auto;border:1px solid var(--line);border-radius:.4rem}
+table{border-collapse:collapse;width:100%;font-size:.87rem}
+td,th{border-bottom:1px solid var(--line);text-align:left;padding:.4rem .6rem;vertical-align:top;overflow-wrap:anywhere}
+tbody tr:last-child>*{border-bottom:0} thead{background:var(--bg)} th[scope=row]{min-width:10rem}
+details{border-top:1px solid var(--line);padding:.42rem 0} summary{cursor:pointer;color:var(--text);overflow-wrap:anywhere}
+pre{max-height:24rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:.25rem 0;color:var(--muted);font:.85rem/1.45 ui-monospace,monospace}
+.arrow{color:var(--violet);padding:0 .5em} ul{padding-inline-start:1.35rem;margin:.3rem 0}
+#timeline{display:flex;gap:3px;flex-wrap:wrap;margin:.5rem 0;min-height:.8rem} #timeline button{width:1.18rem;height:1.4rem;padding:0;line-height:1rem;border-radius:3px}
+#timeline .active{color:var(--gold);border-color:var(--gold)} #timeline .damage{color:var(--pink);border-color:var(--pink)}
+#timeline .signal{color:var(--cyan);border-color:var(--cyan)} #timeline [aria-current=true]{outline:2px solid var(--violet);outline-offset:1px}
+.note{font-size:.88rem} footer{color:var(--muted);padding:1rem 0 2rem}
+</style>
+</head>
+<body>
+<header>
+<p class="eyebrow">ORION-Prime / Operation 07</p>
+<h1>Assurance Observatory</h1>
+<p class="muted">Find the fault, trace what it left behind, and ask what the available evidence actually supports.</p>
+<div class="tags"><span class="tag truth">Simulation only</span><span class="tag observed">Read-only &amp; offline</span><span class="tag inferred">No execution authority</span></div>
+</header>
+<main>
+<section class="panel" aria-labelledby="source">
+<h2 id="source">Load local evidence</h2>
+<div class="controls">
+<div><label for="files">Assurance JSON files</label><input id="files" type="file" accept=".json,application/json" multiple></div>
+<div><label for="run">Simulation run</label><select id="run" disabled><option>No run loaded</option></select></div>
+<div><label for="tick">Retained hour</label><div id="step"><button type="button" id="prev" aria-label="Previous retained hour" disabled>←</button><select id="tick" disabled><option>No timeline loaded</option></select><button type="button" id="next" aria-label="Next retained hour" disabled>→</button></div></div>
+</div>
+<p id="status" class="muted" role="status">Choose campaign.json, retained timeline reports, restart.json, or raw-alarms.json from the First Assurance evidence. Selecting files replaces the previous selection.</p>
+</section>
+<section class="panel full" aria-labelledby="timeline-title">
+<h2 id="timeline-title">Incident timeline <span id="context" class="muted note"></span></h2>
+<p class="muted note">Each mark opens a retained hour: <span class="truth">F = fault active</span>, <span class="warn">D = persistent damage</span>, <span class="observed">A = alarm</span>, · = none shown. Absence from this view is not evidence of absence.</p>
+<div id="timeline" role="group" aria-label="Retained timeline samples"></div>
+</section>
+<div class="grid">
+<section class="panel"><h2 class="truth">Simulator truth</h2><p class="muted note">Evaluator only. Not a diagnostic input.</p><div id="truth"></div></section>
+<section class="panel"><h2 class="observed">Observed telemetry</h2><p class="muted note">What the comparison approaches could see.</p><div id="observed"></div></section>
+<section class="panel"><h2 class="inferred">Incidents &amp; hypotheses</h2><p class="muted note">Inferences can be uncertain or contradictory without establishing root cause.</p><div id="incidents"></div></section>
+<section class="panel"><h2 class="observed">Raw &amp; correlated alarms</h2><p class="muted note">Summaries do not replace raw records or suppress deterministic safety alarms.</p><div id="alarms"></div></section>
+<section class="panel"><h2 class="inferred">Causal dependency graph</h2><p class="muted note">Modeled connections, not proof of an individual incident cause.</p><div id="graph"></div></section>
+<section class="panel"><h2 class="inferred">Recovery &amp; assurance</h2><p class="muted note">Simulated decisions and evidence only. A stop or abort decision does not control equipment.</p><div id="assurance"></div></section>
+</div>
+<section class="panel full"><h2>Comparative benchmark</h2><p class="muted note">Scores are for the declared experimental scenarios. A favorable metric does not confer permission.</p><div id="benchmark"></div></section>
+<section class="panel full"><h2>Cold restart evidence</h2><p class="muted note">Retained independent-process cases can be inspected, not re-executed here. Historical approval is not revived by replay.</p><div id="restart"></div></section>
+</main>
+<footer>This viewer does not verify SHA-256 or promote a diagnostic approach. Independently reproduce evidence before using the results.</footer>
+<script>
+"use strict";
+const by = id => document.getElementById(id);
+const element = (name, value, cls) => {
+  const node = document.createElement(name);
+  if (value !== undefined) node.textContent = String(value);
+  if (cls) node.className = cls;
+  return node;
+};
+const append = (target, ...nodes) => { target.append(...nodes); return target; };
+const obj = x => x !== null && typeof x === "object" && !Array.isArray(x);
+const list = x => Array.isArray(x) ? x : [];
+const pick = (x, ...keys) => keys.map(k => x?.[k]).find(v => v !== undefined);
+const keyLabel = x => x.replaceAll("_", " ");
+const empty = message => element("p", message, "empty");
+const MAX_FILES = 32, MAX_BYTES = 32 * 1024 * 1024, MAX_ROWS = 20000, MAX_RUNS = 256, GRAPH_MAX = 128;
+let state = {runs:[], reports:[], restarts:[], audit:[]}, request = 0;
+const sets = ["truth","observed","incidents","alarms","graph","assurance","benchmark","restart"];
+const parts = {
+  truth: r => pick(r,"truth","ground_truth","simulator_truth"),
+  observed: r => pick(r,"observed","observation","telemetry","packet"),
+  incidents: r => pick(r,"incidents","inferred","inference","diagnosis"),
+  raw: r => pick(r,"raw_alarms","raw","alarms"),
+  correlated: r => pick(r,"correlated_alarms","correlated","incident_alerts","operator_alerts"),
+  assurance: r => pick(r,"assurance","monitor","assurance_decision"),
+  guardian: r => pick(r,"guardian","guardian_decision"),
+  recovery: r => pick(r,"recovery","recovery_verification"),
+};
+const hour = r => pick(r,"tick","hour","t");
+const runLabel = r => String(pick(r,"name","id","scenario","run_id") ?? "Unnamed run");
+const runKey = r => JSON.stringify([runLabel(r),r?.hours ?? null]);
+const runTitle = r => runLabel(r)+(Number.isSafeInteger(r?.hours) ? " · "+r.hours+" h":"");
+const rows = r => list(pick(r,"timeline","rows","trace","samples","ticks"));
+const truthActive = x => Array.isArray(x) ? x.length > 0 : obj(x) ? Object.values(x).some(truthActive) : !!x;
+const validHour = v => Number.isSafeInteger(v) && v >= 0 && v <= 100000;
+function details(title, value, opened=false){
+  const wrapper=element("details");
+  wrapper.open=opened;
+  return append(wrapper,element("summary",title),element("pre",JSON.stringify(value,null,2)));
+}
+function field(target, title, value, opened=false){
+  if (value !== undefined && value !== null) target.append(details(title,value,opened));
+}
+function table(target, heads, body) {
+  const tr=element("tr");
+  for(const h of heads){const col=element("th",h);col.scope="col";tr.append(col);}
+  const tb=element("tbody");
+  for(const row of body){
+    const line=element("tr");
+    row.forEach((v,i)=>{const td=element(i===0?"th":"td",v ?? "Not recorded");if(i===0)td.scope="row";line.append(td);});
+    tb.append(line);
+  }
+  const wrap=element("div",undefined,"table-wrap");wrap.tabIndex=0;
+  target.append(append(wrap,append(element("table"),append(element("thead"),tr),tb)));
+}
+function populateGraph(target, deps){
+  if(!deps){target.append(empty("No dependency graph in the selected evidence."));return;}
+  const upstream = Array.isArray(deps) ? deps : Object.entries(deps).flatMap(([from, targets])=>list(targets).map(to=>[from,to]));
+  const ul=element("ul");
+  for(const edge of upstream.slice(0,GRAPH_MAX)){
+    const [from,to,label] = Array.isArray(edge) ? edge : [pick(edge,"from","source","cause"),pick(edge,"to","target","effect"),edge?.label];
+    if(typeof from!=="string" || typeof to!=="string")continue;
+    ul.append(append(element("li"),element("span",from),element("span","→","arrow"),element("span",to),...(label?[element("span"," ("+label+")")]:[])));
+  }
+  if(ul.childNodes.length) target.append(ul);
+  target.append(details("Dependency source data",deps,!ul.childNodes.length));
+}
+function renderBenchmark(run){
+  const target=by("benchmark");
+  const doc=state.reports.find(x=>pick(x,"comparison","benchmark","metrics","aggregate")!==undefined);
+  const benchmark=pick(doc,"comparison","benchmark","metrics","aggregate");
+  if(benchmark===undefined){target.append(empty("No benchmark summary in the selected evidence."));return;}
+  const outcome=pick(doc,"promotion","disposition","decision","status");
+  if(outcome!==undefined) field(target,"Promotion finding",outcome,true);
+  field(target,"Predeclared promotion gates",doc?.gates,true);
+  field(target,"Matching rules and criteria",doc?.criteria);
+  const metrics=pick(benchmark,"candidates","approaches") ?? benchmark;
+  const names=["A","B","C","D"].filter(k=>obj(metrics?.[k]));
+  if(names.length){
+    const labels=[...new Set(names.flatMap(k=>Object.keys(metrics[k])))].filter(k=>names.some(n=>["number","string","boolean"].includes(typeof metrics[n][k])));
+    if(labels.length) table(target,["Measure",...names],labels.slice(0,36).map(l=>[keyLabel(l),...names.map(n=>typeof metrics[n][l]==="object"?null:metrics[n][l])]));
+  }
+  field(target,"Selected run metrics",run?.metrics);
+  target.append(details("Complete recorded benchmark",benchmark));
+}
+function renderRestart(){
+  const target=by("restart");
+  if(!state.restarts.length){target.append(empty("No restart report loaded."));return;}
+  for(const record of state.restarts){
+    const raw=pick(record,"cases","experiments","restarts","restart");
+    const cases=Array.isArray(raw)?raw:obj(raw)?Object.entries(raw).map(([name,e])=>({name,...(obj(e)?e:{result:e})})):[];
+    if(cases.length)for(const c of cases.slice(0,100)){
+      const label=pick(c,"name","case","case_id","id") ?? "Restart case";
+      const outcome=pick(c,"outcome","status","result");
+      target.append(details(label+(typeof outcome==="string"?" · "+outcome:""),c));
+    }
+    if(record.separate_child_processes !== undefined){
+      const keyNames=["separate_child_processes","interrupted_writer_exit","prior_checkpoint_unchanged","pending_is_not_recovery_source","cold_resume_matches_uninterrupted","export_import_matches_uninterrupted","second_fault_reset_recovery","uninterrupted_chain_head","unrecoverable_policy"];
+      const overview=Object.fromEntries(keyNames.filter(k=>record[k]!==undefined).map(k=>[k,record[k]]));
+      target.append(details("Independent-process recovery results",overview,true));
+      field(target,"Failed-closed recovery cases",record.refusals);
+    }
+    target.append(details("Complete restart record",record,!cases.length && record.separate_child_processes===undefined));
+  }
+}
+function renderTimeline(run, index){
+  const target=by("timeline"), trail=rows(run);
+  target.replaceChildren();
+  const stride=Math.max(1,Math.ceil(trail.length/90));
+  const shown=new Set(trail.filter((_,i)=>i%stride===0 || i===trail.length-1 || i===index));
+  const fragment=document.createDocumentFragment();
+  for(const [i,r] of trail.entries()){
+    if(!shown.has(r))continue;
+    const t=parts.truth(r);
+    const active=truthActive(pick(t,"direct","active_faults","injected_faults","faults","injections"));
+    const damage=truthActive(pick(t,"persistent_damage","damage","persistent_consequences"));
+    const alarm=truthActive(parts.raw(r));
+    const [mark,cls]=active?["F","active"]:damage?["D","damage"]:alarm?["A","signal"]:["·","quiet"];
+    const b=element("button",mark,cls);
+    b.type="button";b.setAttribute("aria-label","Hour "+hour(r)+(active?", active fault":"")+(damage?", damage":"")+(alarm?", alarm":""));
+    if(i===index)b.setAttribute("aria-current","true");
+    b.addEventListener("click",()=>{by("tick").selectedIndex=i;render();target.querySelector('[aria-current="true"]')?.focus();});
+    fragment.append(b);
+  }
+  target.append(fragment);
+}
+function render(){
+  for(const id of sets)by(id).replaceChildren();
+  const run=state.runs[by("run").selectedIndex];
+  const index=by("tick").selectedIndex, trail=rows(run), row=trail[index];
+  by("prev").disabled=!row || index===0;
+  by("next").disabled=!row || index>=trail.length-1;
+  by("context").textContent=run?"· "+runTitle(run)+(row?" / hour "+hour(row):""):"";
+  renderTimeline(run,index);
+  const truth=parts.truth(row), observed=parts.observed(row), incidents=parts.incidents(row);
+  field(by("truth"),"Fault and damage truth",truth,true);
+  field(by("truth"),"Run timing and family counts",run?.duration_by_family_ticks);
+  field(by("truth"),"Evaluator injection schedule",run?.schedule);
+  field(by("observed"),"Retained observations",observed,true);
+  field(by("observed"),"Shared experimental packet",row?.common_observation);
+  field(by("incidents"),"Incident states and competing hypotheses",incidents,true);
+  field(by("incidents"),"Lifecycle transitions",row?.transitions,true);
+  field(by("incidents"),"Supporting, missing and contradictory evidence",pick(row,"evidence","uncertainty","contradictions"),true);
+  field(by("alarms"),"Raw alarms",parts.raw(row),true);
+  field(by("alarms"),"Correlated alerts",parts.correlated(row),true);
+  field(by("alarms"),"Independent deterministic limit flags",row?.deterministic_limit_flags,true);
+  field(by("alarms"),"Candidate assessments",row?.candidates);
+  const audit=run && state.audit.find(file=>runKey(file)===runKey(run));
+  const spans=pick(audit,"spans") ?? run?.raw_alarm_runs;
+  if(row && spans){field(by("alarms"),"Raw audit span at this hour",list(spans).find(x=>x?.start<=hour(row) && x?.end>=hour(row)));}
+  if(spans)field(by("alarms"),"Complete run-length raw alarm audit",spans);
+  field(by("assurance"),"Recovery verification",parts.recovery(row),true);
+  field(by("assurance"),"Independent monitor",parts.assurance(row),true);
+  field(by("assurance"),"Guardian",parts.guardian(row),true);
+  const deps=pick(row,"dependencies","causal_graph") ?? pick(run,"dependencies","causal_graph") ?? state.reports.map(r=>pick(r,"dependencies","causal_graph","edges")).find(v=>v!==undefined);
+  populateGraph(by("graph"),deps);
+  field(by("graph"),"Simulator-only dependency map",state.reports.map(r=>r.simulator_dependencies).find(Boolean));
+  field(by("graph"),"Active simulation-only edges",truth?.cascade_edges);
+  renderBenchmark(run);renderRestart();
+  for(const id of sets) if(!by(id).childNodes.length)by(id).append(empty(row?"Not recorded for this hour.":"No retained hour selected."));
+}
+function selectRun(){
+  const run=state.runs[by("run").selectedIndex], trail=rows(run);
+  by("tick").replaceChildren(...(trail.length?trail.map(r=>element("option","Hour "+hour(r))):[element("option","No timeline loaded")]));
+  by("tick").disabled=!trail.length;
+  render();
+}
+function reset(){
+  state={runs:[],reports:[],restarts:[],audit:[]};
+  by("run").replaceChildren(element("option","No run loaded"));by("run").disabled=true;selectRun();
+}
+function checkRows(values){
+  if(values.length>MAX_ROWS)throw Error("Too many retained events in a single run.");
+  let last=-1;
+  for(const row of values){
+    if(!obj(row) || !validHour(hour(row)) || hour(row)<=last)throw Error("Timeline hours must be nonnegative and strictly increasing.");
+    last=hour(row);
+  }
+}
+function addRun(data, run){
+  if(!obj(run))throw Error("Invalid run record.");
+  const name=runLabel(run), key=runKey(run);
+  if(name==="Unnamed run" || name.length>160 || (run.hours!==undefined && !validHour(run.hours)))throw Error("Missing or invalid run identity.");
+  const trail=rows(run);checkRows(trail);
+  const older=data.runs.get(key);
+  if(older){
+    const byHour=new Map(rows(older).map(r=>[hour(r),r]));
+    for(const row of trail){
+      const prior=byHour.get(hour(row));
+      if(prior && JSON.stringify(prior)!==JSON.stringify(row))throw Error("Conflicting retained hour: "+runTitle(run));
+      byHour.set(hour(row),row);
+    }
+    if(byHour.size>MAX_ROWS)throw Error("Combined retained hours exceed display limit.");
+    data.runs.set(key,{...older,...run,timeline:[...byHour.values()].sort((a,b)=>hour(a)-hour(b))});
+  }else data.runs.set(key,run);
+}
+function checkJsonBounds(value){
+  const pending=[[value,0]];
+  let visited=0;
+  while(pending.length){
+    const [item,depth]=pending.pop();
+    if(++visited>2000000 || depth>30)throw Error("JSON structure exceeds display limits.");
+    if(item !== null && typeof item === "object")
+      for(const child of Object.values(item))pending.push([child,depth+1]);
+  }
+}
+function admit(data,value){
+  checkJsonBounds(value);
+  if(!obj(value) || typeof value.schema!=="string" || !/^orion\.assurance\.(campaign|timeline|trace|run|restart|recovery|raw-alarm-audit)(\.|\/)v1$/.test(value.schema))
+    throw Error("Expected a versioned First Assurance object (not a manifest or inherited phase).");
+  if(value.schema==="orion.assurance.raw-alarm-audit.v1"){data.audit.push(...list(value.runs));return;}
+  if(/restart|recovery/i.test(value.schema)){data.restarts.push(value);return;}
+  const runs=pick(value,"runs","scenarios","missions");
+  if(Array.isArray(runs))for(const run of runs)addRun(data,run);
+  else if(rows(value).length)addRun(data,value);
+  else if(pick(value,"comparison","benchmark","metrics","aggregate")===undefined)throw Error("No recognized report or timeline in this object.");
+  data.reports.push(value);
+}
+by("files").addEventListener("change",async()=>{
+  const generation=++request, files=Array.from(by("files").files), status=by("status");
+  reset();status.className="muted";
+  if(!files.length){status.textContent="No files selected.";return;}
+  try{
+    if(files.length>MAX_FILES || files.reduce((total,f)=>total+f.size,0)>MAX_BYTES)throw Error("Selection exceeds 32 files or 32 MiB.");
+    const data={runs:new Map(),reports:[],restarts:[],audit:[]};
+    for(const file of files){
+      let raw;
+      try{raw=JSON.parse(await file.text());}catch{throw Error("Could not parse JSON: "+file.name);}
+      admit(data,raw);
+    }
+    if(generation!==request)return;
+    if(data.runs.size>MAX_RUNS || [...data.runs.values()].reduce((n,r)=>n+rows(r).length,0)>MAX_ROWS)throw Error("Combined run or event count exceeds the display limits.");
+    state={runs:[...data.runs.values()],reports:data.reports,restarts:data.restarts,audit:data.audit};
+    if(state.runs.length){
+      const selector=by("run");
+      selector.replaceChildren(...state.runs.map(r=>element("option",runTitle(r))));
+      selector.disabled=false;selector.selectedIndex=Math.max(0,state.runs.findIndex(r=>rows(r).length>0));selectRun();
+    }else render();
+    status.textContent="Loaded "+files.length+" local file(s), "+state.runs.length+" run(s). Display only; not integrity-verified.";
+  }catch(err){
+    if(generation!==request)return;
+    reset();status.className="warn";status.textContent="Refused: "+err.message;
+  }
+});
+by("run").addEventListener("change",selectRun);
+by("tick").addEventListener("change",render);
+by("prev").addEventListener("click",()=>{if(!by("prev").disabled){--by("tick").selectedIndex;render();}});
+by("next").addEventListener("click",()=>{if(!by("next").disabled){++by("tick").selectedIndex;render();}});
+reset();
+</script>
+</body>
+</html>

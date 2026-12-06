@@ -103,3 +103,7 @@ hypotheses, an independent bounded watchdog, and exact restart evidence.
 Process recovery resumes only the existing simulation; no historical fixture
 approval can regain authority. The research variants are not promoted and
 the simulation's existing safety gates remain unchanged.
+
+## First Assurance: distinct evidence and authority paths
+
+The additive Python reference under `orion/assurance` runs one inherited simulated plant with compiled fault fixtures and a separate residual-burden state. A shared observation packet reaches frozen threshold, Council-shadow, watchdog-assisted and causal diagnostic projections. The incident reducer records categorical hypotheses, contradictions, evidence references and recovery-window observations. Raw alarms bypass correlation and remain in the audit. A separate deterministic monitor consumes independent interlocks and transport witnesses; its isolated Rust implementation is parity-tested. The synthetic incident-journal cold-process exercise uses a separate fixture schema and never reactivates historical receipts. Neither path controls the plant, grants authority, or changes environmental limits. See [First Assurance](FIRST-ASSURANCE.md).
