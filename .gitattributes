@@ -10,3 +10,5 @@ docs/evidence/first-assurance/*.json -text
 docs/evidence/first-recovery/*.json -text
 
 docs/evidence/first-witness-integrity/*.json -text
+
+docs/evidence/first-discriminating-observation/*.json -text

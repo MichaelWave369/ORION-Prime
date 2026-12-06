@@ -64,6 +64,10 @@ Independent simulated witnesses distinguish apparent restoration from verified r
 
 The experimental witness verifier distinguishes recorded lineage, evidence integrity and physical truth. It rejects altered fixture graphs and separates evidence loss from relapse, but hidden common dependencies and missed recoveries keep it **not promoted**. See the [design](docs/FIRST-WITNESS-INTEGRITY.md), [validation](docs/FIRST-WITNESS-INTEGRITY-VALIDATION.md), and [offline Observatory](docs/first-witness-integrity-observatory.html). No new authority.
 
+## Operation First Discriminating Observation
+
+Separately seeded paired worlds can produce byte-identical primary histories despite opposite latent outcomes. Simulated reference instruments resolve some of those pairs, not all. The reference-assisted recovery method is **not promoted**. See [design](docs/FIRST-DISCRIMINATING-OBSERVATION.md), [validation](docs/FIRST-DISCRIMINATING-OBSERVATION-VALIDATION.md) and the [offline Observatory](docs/first-discriminating-observation-observatory.html). Simulation only; no new authority.
+
 ## Run locally
 
 Requires Python 3.12+; no packages or network needed after checkout.
