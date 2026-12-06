@@ -1,0 +1,72 @@
+# ORION-Prime master specification — OP-001 v0.1
+Status: proposed architecture, executable simulation subset. Not approved for deployment. Founder: Michael Wave / PHI369 Labs. No source document included in this public repository.
+
+## Synthesis of the seven supplied responses
+
+The seven responses converge on a layered hybrid system, but differ in their emphases. The numbering below follows document order; it does not infer model identities.
+
+| Response | Principal contribution | ORION-Prime decision | State |
+|---|---|---|---|
+| 1 | Fault-tolerant compute, neuro-symbolic authority, specialist agents | Separate intent from execution; future independently qualified hardware | gate prototype only |
+| 2 | Biosphere 2 lessons, residual drift/mass accounting, verification gates | Inventory identities, persistent unexplained-flow alerts, failed runs retained | implemented at toy fidelity |
+| 3 | Reflex/process/supervisory/reasoning hierarchy, redundancy | Explicit synthetic fallback; LLM never in hard loop | simulation prototype |
+| 4 | Multimodal perception, physics-informed ML, MPC/RL, analog data, human factors | Compare uncertainty-aware algorithms against deterministic baselines | lookahead baseline only |
+| 5 | Coupled physico-chemical and biological loops, FDIR, what-if trials | Model resources and inject faults; distinguish residual from root cause | simplified inventories only |
+| 6 | Offline edge compute, radiation effects, Kalman fusion, crew override | No runtime network dependence; independent channel vote; future diverse sensors | oxygen vote only |
+| 7 | Nine intelligences, PHI369 ecosystem integration, 36 people / 369 days | Adopt ORION-Prime name, domain registry and nine-gate roadmap | advisory reports, no real integrations |
+
+Corrections: the ISS 98% recovery milestone is a demonstrated condition, not a universal availability guarantee; Sabatier consumes CO₂ and hydrogen and returns water, rather than directly producing oxygen; TMR does not solve correlated faults, Byzantine tolerance is not equivalent to automatic safe failover, and neither a symbolic rule nor a formally verified algorithm automatically proves a whole habitat safe. Unsupervised online model changes are not authorized. The suggested occupied sealed experiments and combustion-based simulated metabolic loads are **not adopted**. Physical work requires separate professional safety assessment, independent interlocks, and explicit authorization.
+
+## Mission invariants
+
+1. Human life, dignity and meaningful override outrank optimization.
+2. No planner, model or agent has unrestricted actuation privileges.
+3. Missing, stale and contradictory evidence is a distinct state, never silently nominal.
+4. Model uncertainties and unexplained imbalances must be observable.
+5. Conservation and resource exhaustion are explicit; no implicit infinite reserve.
+6. Decisions are attributable, bounded, reviewable and reproducible where deterministic.
+7. No agent can expand its authority, rewrite limits or install its own model.
+8. A disconnected or failed executive must not disable independently engineered reflexes.
+9. No inference of physical or flight readiness from simulation success.
+
+## Target architecture (not implemented unless marked)
+
+| Plane | Contents | Authority |
+|---|---|---|
+| Plant | ECLSS, storage, water/waste, food, power, thermal, sensors, robotics | Physical hardware only after qualification |
+| Reflex | Independent watchdogs, deterministic interlocks, isolation, reviewed fallback | Highest priority; no neural model |
+| State | Time, units, provenance, calibration, measurement covariance, voting, digital twin | Read-only estimates; distinguish observed and predicted |
+| Prediction | Model ensembles, system identification, forecasts, residual tests, FDIR | Advice only |
+| Executive | Mission scheduling, hierarchical constrained MPC, resource allocation, nine specialists | Typed, expiring proposals |
+| Assurance | Runtime assurance, command validation, hazard-specific control allocation | Independent admit/reject, never free-form text |
+| Crew | Local UI, accessible alerts, procedures, manual control, incident review | Validated human authority |
+| Evidence | Immutable-in-practice append log, checkpoints, deterministic replay, signed provenance | No actuation |
+| Infrastructure | Diverse controllers, isolated partitions, redundant power/time/bus, offline inference | Least privilege |
+
+### Nine specialist domains
+
+| Domain | First Vessel | Target |
+|---|---|---|
+| Navigator | abstains | ephemerides, trajectories, fuel and maneuver proposals; separate GN&C authority |
+| LifeSupport | O₂ estimate and CO₂ inventory | atmosphere, water, pressure, humidity, thermal and contaminant management |
+| Ecologist | toy biomass | compartment dynamics, photosynthesis, nutrient and pathogen monitoring |
+| Engineer | residual summary | equipment prognostics, spares, robotics and repair planning |
+| Energy | battery inventory | generation, storage, thermal coupling and load optimization |
+| Medic | abstains | consent-based wellness and crew support; no autonomous diagnosis/treatment |
+| Quartermaster | inventory | logistics, spare parts, resource forecasts and manufacturing |
+| Guardian | diagnostics and boundary | containment, cyber integrity, hazard evaluation, watchdog assurance |
+| Scientist | research advice | experiment design, uncertainty quantification, data quality |
+
+## Reference simulation model
+
+One-hour ticks, one synthetic compartment, default 36 notional crew, no atmosphere volume or partial pressure. All masses kg, energy kWh. Crew oxygen use, emitted CO₂, water consumption, and dry food consumption are illustrative workload assumptions (not crew provisioning standards). The O₂ reserve is finite, captured CO₂ accumulates, 98% of processed water moves to the clean store and 2% to brine. Greywater handling assumes all drinking water returns to the model; this is only an abstraction. Organic mass transfers food -> waste -> biomass -> food; it is not a biochemical or stoichiometric model. There is no recycling of oxygen or CO₂ through crops in this version. Electricity from an external source is curtailed by storage headroom; base load then oxygen, scrubber, recycling, and crop demands share available energy. Unmet crew inventory demands are counted; base load unmet is not separately tracked.
+
+Accounting identities: oxygen inventory plus cumulative consumed and lost oxygen; emitted CO₂ removed from total captured and cabin inventory; total water pools; total modeled organic pools; battery plus cumulative consumed minus generated energy. Cross-species element conservation is **not** established. Gas thresholds are not physiological safety limits.
+
+Oxygen telemetry alone is fault-injected; other monitored quantities have perfect synthetic observations. The audit compares one-step nominal prediction with observation; absolute and accumulated residual alarms are deliberately simple heuristics, not calibrated probabilities. The estimator may be fooled by correlated faults; residuals may flag some but not all correlated errors. The model cannot establish causality. Diagnostics do not change the safety envelope.
+
+At each tick the executive evaluates 16 fixed actions under three synthetic disturbances for four ticks. It minimizes worst-case heuristic penalties plus resource costs; this is a constrained discrete planning baseline, not continuous MPC, proof of robust stability, or trained AI. The gate validates identity string, current tick, telemetry availability and action bounds. No cryptographic identity, durable lease, true independent process or formal invariant proof is present. The fallback is a toy baseline, not a guaranteed safe state. The evidence contains simulated ground truth for research, never used as a substitute for a valid O₂ estimate in the normal planner.
+
+## Evidence and acceptance
+
+First Vessel acceptance concerns executable reproducibility, inventory accounting, boundary refusal and honest disclosure of simulated limit violations only. It does not require every arbitrary fault to be survivable. A regression suite checks both successes and known unmitigated failures. See validation and roadmap; promotion to later gates requires new evidence and independent review.
