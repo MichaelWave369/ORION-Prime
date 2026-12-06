@@ -18,6 +18,16 @@ ORION-Prime is a research program for a local-first, multi-intelligence spacecra
 - Ten reproducible fault scenarios, logged breaches, SHA-256 evidence chain and full deterministic replay.
 - Cross-platform CI matrix and standard-library tests.
 
+## Operation First Breath
+
+An additive research simulator with multi-compartment gas dynamics, element-balanced respiration/electrolysis/CO₂ reduction, explicit water and heat ledgers, version-bound simulated intents and fault evidence. See [First Breath specification](docs/FIRST-BREATH.md) and [validation](docs/FIRST-BREATH-VALIDATION.md). This is not yet calibrated.
+
+```sh
+python -m orion.breath campaign
+python -m orion.breath simulate --scenario leak --hours 72 --output breath.json
+python -m orion.breath verify breath.json
+```
+
 ## Run locally
 
 Requires Python 3.12+; no packages or network needed after checkout.
