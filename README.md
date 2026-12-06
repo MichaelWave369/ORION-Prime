@@ -48,6 +48,10 @@ ORION Ecologist fits horizon-specific forecasts to synthetic First Garden missio
 
 Nine bounded specialists explain competing synthetic plans, including explicit abstentions and refusals. Independent Guardian checks admit fixture plans only; no effects are applied. See the [Council contract](docs/FIRST-COUNCIL.md), [validation](docs/FIRST-COUNCIL-VALIDATION.md), and [offline Observatory](docs/first-council-observatory.html).
 
+## Operation First Crisis
+
+Seeded cascading failures, telemetry-only Council comparisons, an independent watchdog and exact isolated-process checkpoint recovery. The watchdog improved held-out detection but raised more out-of-window alarms; the approach is **not promoted**. See the [research design](docs/FIRST-CRISIS.md), [validation](docs/FIRST-CRISIS-VALIDATION.md), and [offline Observatory](docs/first-crisis-observatory.html).
+
 ## Run locally
 
 Requires Python 3.12+; no packages or network needed after checkout.

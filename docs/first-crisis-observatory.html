@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-1AaVY6qvuLHRA1xIK6x+vGhsbFuExZaG5825bzWKHqo='; base-uri 'none'; form-action 'none'">
+<title>ORION-Prime · Crisis Observatory</title>
+<style>
+:root{color-scheme:dark;--night:#0a101b;--panel:#111e2c;--text:#edf5ff;--muted:#acbed0;--line:#30455a;--cyan:#79e4d8;--gold:#ffcf84;--blue:#a6c5ff;--pink:#ffadba}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top right,#1b2d48 0%,var(--night) 43%);color:var(--text);font:1rem/1.5 system-ui,sans-serif}
+header,main,footer{width:min(100% - 2rem,1180px);margin-inline:auto}
+header{padding:clamp(1.8rem,5vw,4rem) 0 1rem}
+h1,h2,h3,p{margin-top:0;overflow-wrap:anywhere}
+h1{font-size:clamp(2.3rem,7vw,4.5rem);line-height:1;letter-spacing:-.055em;margin-bottom:.6rem}
+h2{font-size:1.22rem;margin-bottom:.6rem}
+h3{font-size:1rem;margin:.15rem 0 .45rem}
+.eyebrow{font:600 .78rem/1.4 ui-monospace,monospace;color:var(--cyan);letter-spacing:.14em;text-transform:uppercase;margin:0 0 .5rem}
+.muted{color:var(--muted)}
+.badges{display:flex;flex-wrap:wrap;gap:.38rem}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:.13rem .55rem;font-size:.82rem;color:var(--cyan);overflow-wrap:anywhere}
+.panel{background:var(--panel);border:1px solid var(--line);padding:1rem 1.1rem;border-radius:.75rem;margin-bottom:.85rem;min-width:0}
+.controls{display:grid;gap:.7rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+label{display:block;font-weight:650;margin-bottom:.25rem}
+input,select{width:100%;min-width:0;padding:.44rem .5rem;color:var(--text);background:var(--night);border:1px solid var(--line);border-radius:.38rem;font:inherit}
+input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+select:disabled{color:var(--muted)}
+#status{min-height:1.5rem;color:var(--muted);margin:.1rem 0 .8rem}
+#status.error{color:var(--pink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:.85rem}
+.grid .panel{margin:0}
+.legend{font-weight:650;font-size:.83rem}
+.truth{color:var(--gold)}
+.observe{color:var(--cyan)}
+.analyze{color:var(--blue)}
+.refuse{color:var(--pink)}
+p.note{color:var(--muted);font-size:.88rem;margin:.25rem 0 .5rem}
+ul{margin:.25rem 0 0;padding-inline-start:1.1rem;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:.3rem 0;color:var(--muted);font:.8rem/1.45 ui-monospace,monospace}
+details{border-top:1px solid var(--line);padding:.5rem 0}
+summary{cursor:pointer}
+.route{display:grid;gap:.35rem;align-items:center;margin:.4rem 0;padding:.4rem .5rem;background:var(--night);border-left:3px solid var(--gold);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.route strong{font-size:.85rem;overflow-wrap:anywhere}
+.route span{color:var(--gold)}
+.meter{height:.64rem;margin:.65rem 0;background:var(--night);border:1px solid var(--line);border-radius:1rem;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--cyan);width:0}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{border-bottom:1px solid var(--line);padding:.45rem .55rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th[scope="col"]{color:var(--cyan)}
+td pre{margin:0}
+footer{color:var(--muted);font-size:.88rem;padding:1.1rem 0 2rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+<p class="eyebrow">ORION-Prime / Phase 06 · Operation First Crisis</p>
+<h1>Crisis Observatory</h1>
+<p class="muted">Follow a synthetic habitat through cascades, limited observations, and simulated supervisory recovery.</p>
+<div class="badges"><span class="badge">Simulation only</span><span class="badge">Offline evidence</span><span class="badge">No execution authority</span></div>
+</header>
+<main>
+<div class="panel controls">
+<div><label for="file">Open campaign JSON</label><input id="file" type="file" accept=".json,application/json" aria-describedby="status"></div>
+<div><label for="scenario">Mission</label><select id="scenario" disabled></select></div>
+<div><label for="sample">Recorded timeline sample</label><select id="sample" disabled></select></div>
+</div>
+<p id="status" role="status" aria-live="polite">Choose the retained First Crisis campaign report. Nothing is uploaded.</p>
+<section id="report" aria-label="Campaign report" hidden>
+<div class="panel">
+<h2 id="title"></h2><div class="badges" id="badges"></div><pre id="pin"></pre>
+<div class="meter" aria-hidden="true"><i id="progress"></i></div><p class="note" id="position"></p>
+</div>
+<div class="panel">
+<h2>Comparative campaign outcomes</h2>
+<p class="note">A: deterministic reference · B: Council shadow recommendations · C: Council shadow plus watchdog monitoring.</p>
+<div class="scroll" tabindex="0" aria-label="Comparison metrics"><table>
+<thead><tr><th scope="col">Measured outcome</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th></tr></thead><tbody id="metrics"></tbody>
+</table></div>
+<details><summary>Held-out comparison totals</summary><div id="holdouts"></div></details>
+<details><summary>Shared plant results and isolated counterfactual</summary>
+<p class="note">The authoritative path is shared by the three tracks. A counterfactual, when present, is a separate simulation, never an applied Council proposal.</p>
+<div id="physical"></div><div id="counterfactual"></div></details>
+<details><summary>Predeclared criteria and reported disposition</summary><pre id="criteria"></pre></details>
+</div>
+<div class="grid" aria-label="Selected timeline evidence">
+<div class="panel"><p class="legend truth">SIMULATOR GROUND TRUTH</p><h2>Faults and dependencies</h2><div id="truth"></div><h3>Cascading dependencies</h3><div id="cascades"></div><h3>Simulated limit violations</h3><div id="violations"></div></div>
+<div class="panel"><p class="legend observe">CONTROLLER OBSERVATIONS</p><h2>Observed subsystem health</h2><p class="note">Missing and suspect readings are not treated as verified truth.</p><div id="observed"></div></div>
+<div class="panel"><p class="legend analyze">SHADOW ANALYSIS · NOT APPLIED</p><h2>Hypotheses and disagreement</h2><div id="hypotheses"></div><h3>Recorded disagreements</h3><div id="disagreements"></div><h3>Advisory proposals</h3><div id="advisory"></div></div>
+<div class="panel"><p class="legend refuse">VERIFICATION AND RESPONSE</p><h2>Guardian and watchdog</h2><div id="guardian"></div><h3>Watchdog events</h3><div id="watchdog"></div><h3>Recovery milestones</h3><div id="recovery"></div></div>
+</div>
+</section>
+</main>
+<footer>Displays report claims without certifying them. Timeline samples are not a complete event log. No controls, approvals, execution, or links to a plant. Verify provenance and exact replay with the repository CLI.</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const schema="orion.first-crisis.campaign.v1", maxBytes=4*1024*1024;
+const obj=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
+const text=v=>typeof v==="string"&&v.length>0&&v.length<=512;
+const integer=(v,lo,hi)=>Number.isSafeInteger(v)&&lo<=v&&v<=hi;
+const sha=v=>text(v)&&/^[a-f0-9]{64}$/.test(v);
+const strings=v=>Array.isArray(v)&&v.length<=128&&v.every(text);
+const records=["truth","hypotheses","watchdog","violations","cascades","advisory","recovery"];
+function check(ok,why){if(!ok)throw Error(why)}
+function boundedTree(root){
+  let total=0;
+  function inspect(v,depth){
+    check(++total<=300000&&depth<=22,"Report exceeds display limits.");
+    if(v===null||typeof v==="boolean") return;
+    if(typeof v==="number"){check(Number.isFinite(v),"Non-finite number.");return}
+    if(typeof v==="string"){check(v.length<=8192,"Text exceeds display limits.");return}
+    if(Array.isArray(v)){check(v.length<=2048,"Array exceeds display limits.");v.forEach(a=>inspect(a,depth+1));return}
+    check(obj(v)&&Object.keys(v).length<=256,"Object exceeds display limits.");
+    for(const [k,item] of Object.entries(v)){
+      check(k.length<=160&&!["__proto__","constructor","prototype"].includes(k),"Unsupported object key.");
+      if(k==="authority") check(item==="none","Execution authority is not supported.");
+      if(k==="applied"||k==="simulated_effect_applied") check(item===false,"Applied effect claims are not supported.");
+      inspect(item,depth+1);
+    }
+  }
+  inspect(root,0);
+}
+function validate(r){
+  check(obj(r)&&r.schema===schema&&r.authority==="none"&&r.disposition==="NOT_PROMOTED","Incompatible campaign schema, disposition, or authority.");
+  boundedTree(r);
+  check(obj(r.criteria)&&Array.isArray(r.results)&&r.results.length>0&&r.results.length<=160,"Missing or excessive campaign results.");
+  for(const s of r.results){
+    check(obj(s)&&text(s.scenario)&&text(s.group)&&integer(s.seed,0,Number.MAX_SAFE_INTEGER)&&integer(s.hours,1,8856)&&sha(s.truth_sha256),"Invalid mission metadata.");
+    check(obj(s.metrics)&&Object.keys(s.metrics).sort().join(",")==="A,B,C"&&["A","B","C"].every(k=>obj(s.metrics[k])),"Require all three comparison tracks.");
+    check(Array.isArray(s.timeline)&&s.timeline.length<=2048,"Invalid timeline.");
+    let previous=-1;
+    for(const row of s.timeline){
+      check(obj(row)&&integer(row.tick,0,s.hours)&&row.tick>previous&&obj(row.observed)&&
+            records.every(k=>strings(row[k]))&&typeof row.guardian==="string"&&
+            (row.shadow_conflicts===undefined||strings(row.shadow_conflicts)),"Invalid timeline sample.");
+      previous=row.tick;
+    }
+  }
+}
+const prettify=k=>k.replaceAll("_"," ");
+function option(select,title,value){const e=document.createElement("option");e.textContent=title;e.value=value;select.append(e)}
+function put(target,value){
+  const el=$(target);el.replaceChildren();
+  if(Array.isArray(value)&&value.length){
+    const ul=document.createElement("ul");
+    for(const entry of value){const li=document.createElement("li");li.textContent=entry;ul.append(li)}
+    el.append(ul);return;
+  }
+  const p=document.createElement(value&&typeof value==="object"&&!Array.isArray(value)?"pre":"p");
+  if(p.tagName==="PRE")p.textContent=JSON.stringify(value,null,2);
+  else{p.className="note";p.textContent=typeof value==="string"&&value?prettify(value):"None recorded in this sample."}
+  el.append(p);
+}
+function routes(values){
+  const el=$("cascades");el.replaceChildren();
+  if(!values.length){put("cascades",values);return;}
+  const known={pump_cascade:"Water processing",lamp_cascade:"Crop lighting",cooling_cascade:"Thermal regulation"};
+  const unknown=[];
+  for(const value of values){
+    const endpoints=Object.hasOwn(known,value)?["Power availability",known[value]]:value.split(/\s*(?:→|->)\s*/);
+    if(endpoints.length!==2||!endpoints.every(Boolean)){unknown.push(value);continue;}
+    const line=document.createElement("div");line.className="route";
+    const from=document.createElement("strong"),arrow=document.createElement("span"),to=document.createElement("strong");
+    from.textContent=endpoints[0];arrow.textContent="→";to.textContent=endpoints[1];
+    line.append(from,arrow,to);el.append(line);
+  }
+  if(unknown.length){const list=document.createElement("ul");for(const value of unknown){const li=document.createElement("li");li.textContent=value;list.append(li)}el.append(list);}
+}
+function compare(metrics){
+  const tbody=$("metrics");tbody.replaceChildren();
+  const keys=[...new Set(["A","B","C"].flatMap(k=>Object.keys(metrics[k])))].sort();
+  for(const k of keys){
+    const row=document.createElement("tr"),key=document.createElement("th");key.scope="row";key.textContent=prettify(k);row.append(key);
+    for(const track of ["A","B","C"]){
+      const td=document.createElement("td"),v=Object.hasOwn(metrics[track],k)?metrics[track][k]:undefined;
+      if(v!==null&&typeof v==="object"){const p=document.createElement("pre");p.textContent=JSON.stringify(v,null,2);td.append(p)}
+      else td.textContent=v===undefined||v===null?"Not reported":String(v);
+      row.append(td);
+    }
+    tbody.append(row);
+  }
+}
+let data,openVersion=0;
+function renderSample(){
+  const s=data.results[Number($("scenario").value)];
+  const index=Number($("sample").value), row=s.timeline[index];
+  $("position").textContent=row?("Tick "+row.tick+" of "+s.hours+" h · recorded sample "+(index+1)+" of "+s.timeline.length):"No timeline samples retained.";
+  $("progress").style.width=(row?100*row.tick/s.hours:0)+"%";
+  for(const k of [...records,"observed","guardian"]) if(k!=="cascades")put(k,row?row[k]:"");
+  routes(row?row.cascades:[]);
+  put("disagreements",row?.shadow_conflicts??[]);
+}
+function renderScenario(){
+  const s=data.results[Number($("scenario").value)];
+  $("title").textContent=prettify(s.scenario);
+  $("badges").replaceChildren();
+  for(const val of ["Group: "+s.group,s.hours+" simulated hours","Seed: "+s.seed,data.disposition]){
+    const b=document.createElement("span");b.className="badge";b.textContent=val;$("badges").append(b);
+  }
+  $("pin").textContent="Reported ground-truth log SHA-256: "+s.truth_sha256;
+  compare(s.metrics);
+  put("physical",s.common_plant??"");
+  put("counterfactual",s.isolated_counterfactual??"");
+  put("holdouts",data.held_out??"");
+  const sample=$("sample");sample.replaceChildren();
+  s.timeline.forEach((row,i)=>option(sample,"Tick "+row.tick+(row.truth.length?" · "+row.truth.length+" active fault(s)":""),i));
+  sample.disabled=!s.timeline.length;
+  renderSample();
+}
+function reset(){
+  data=undefined;$("scenario").replaceChildren();$("sample").replaceChildren();
+  $("scenario").disabled=true;$("sample").disabled=true;$("report").hidden=true;
+}
+$("scenario").addEventListener("change",renderScenario);
+$("sample").addEventListener("change",renderSample);
+$("file").addEventListener("change",async()=>{
+  const version=++openVersion, file=$("file").files[0];
+  reset();$("status").className="";
+  if(!file){$("status").textContent="Choose a local campaign JSON report.";return}
+  try{
+    check(file.size>0&&file.size<=maxBytes,"Expected 1 byte to 4 MiB.");
+    const parsed=JSON.parse(await file.text());
+    if(version!==openVersion)return;
+    validate(parsed);data=parsed;
+    data.results.forEach((s,i)=>option($("scenario"),prettify(s.scenario)+" · "+s.hours+" h",i));
+    $("scenario").disabled=false;$("report").hidden=false;
+    $("criteria").textContent=JSON.stringify({disposition:data.disposition,criteria:data.criteria},null,2);
+    $("status").textContent=data.results.length+" mission(s) loaded locally. Evidence claims are not verified by this viewer.";
+    renderScenario();
+  }catch(e){
+    if(version!==openVersion)return;
+    reset();$("status").className="error";$("status").textContent="Report refused: "+e.message;
+  }
+});
+</script>
+</body>
+</html>

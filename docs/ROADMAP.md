@@ -42,3 +42,5 @@ The simulators retain the tested Python 3.12 standard-library reference. WaveLab
 First Mind adds a separate Rust raw score parity experiment only. It does not implement a Rust plant, inference authority, or a product integration. A future First Council phase still requires separate review.
 
 First Council adds a deterministic plan-only experiment and a shadow ranking alternative. Guardian refusal, exact evidence and unknown states stay separate from authority. The equal-telemetry forecasting follow-up did not promote a learned model. See [First Council](FIRST-COUNCIL.md) and [its validation](FIRST-COUNCIL-VALIDATION.md).
+
+First Crisis adds nine fault families, shadow comparison, watchdog parity and exact cold restart of the simulation. Its monitoring variant was not promoted. See [First Crisis validation](FIRST-CRISIS-VALIDATION.md). Further assurance experiments require separate review.
