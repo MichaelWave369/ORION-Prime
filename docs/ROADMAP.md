@@ -1,6 +1,6 @@
 # Nine operations — proposed gates
 
-No later work is authorized by passing an earlier test. All gates below are proposed; only the First Vessel reference implementation is present.
+No later work is authorized by passing an earlier test. First Vessel is the merged reference implementation. First Breath has an experimental multi-compartment implementation under review; its physical calibration and independent acceptance criteria remain open. Later gates are proposed.
 
 | Gate | Operation | Deliverable and promotion evidence |
 |---|---|---|
