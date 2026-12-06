@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>First Mind · Predictive Observatory</title>
+<style>
+:root{color-scheme:dark;--ground:#0d1517;--panel:#142124;--ink:#e4eeee;--quiet:#afc7c8;--mint:#9eecc0;--line:#2f4c50;--amber:#ffcf9f;font:16px/1.55 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 90% 0,#153430,transparent 44rem),var(--ground);color:var(--ink)}
+main{width:min(72rem,calc(100% - 2rem));margin:3rem auto}
+header{margin-bottom:2rem}
+small,.label{color:var(--mint);letter-spacing:.12em;text-transform:uppercase;font-size:.75rem;font-weight:650}
+h1,h2{line-height:1.15}
+h1{font-size:clamp(2rem,6vw,4.4rem);letter-spacing:-.04em;margin:.25rem 0}
+h2{margin-top:0}
+p{max-width:72ch;overflow-wrap:anywhere}
+.quiet{color:var(--quiet)}
+.notice{color:var(--amber);border-inline-start:3px solid var(--amber);padding-inline-start:1rem}
+section{border:1px solid var(--line);background:var(--panel);padding:clamp(.85rem,3vw,1.6rem);border-radius:1rem;margin:.9rem 0}
+.controls{display:flex;align-items:center;flex-wrap:wrap;gap:.75rem;margin-block:1rem}
+input,select{font:inherit;color:var(--ink);max-width:100%}
+select,input::file-selector-button{background:#23413e;color:var(--ink);border:1px solid var(--line);border-radius:.35rem;padding:.4em .65em;margin-inline-end:.45rem}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+[role=status]{overflow-wrap:anywhere}
+[hidden]{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.6rem}
+.tile{background:var(--ground);border-radius:.55rem;border:1px solid var(--line);padding:.65rem .85rem;overflow-wrap:anywhere}
+.tile strong{display:block;font-size:1.35rem;letter-spacing:-.02em}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.48rem .6rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+th{color:var(--mint)}
+tbody th{font-weight:500;color:var(--ink)}
+details{margin-top:.9rem}
+summary{cursor:pointer;color:var(--mint)}
+.chart{display:grid;gap:.35rem;padding:0;margin:1rem 0;list-style:none}
+.chart li{display:grid;grid-template-columns:minmax(5.5rem,1fr) minmax(4rem,6fr) 5rem;gap:.45rem;align-items:center}
+.chart meter{width:100%;height:.95rem;accent-color:var(--mint)}
+.chart .quantity{text-align:right;font-variant-numeric:tabular-nums}
+footer{color:var(--quiet);margin-block:1.5rem}
+</style>
+</head>
+<body>
+<main>
+<header>
+<small>ORION-Prime / Operation First Mind</small>
+<h1>Predictive Observatory</h1>
+<p class="quiet">Explore a local Ecologist benchmark. Compare held-out forecasts with baselines and see where the model missed or abstained.</p>
+<p class="notice">Synthetic simulation evidence only. Forecasts are advisory and carry no execution authority.</p>
+</header>
+<section aria-labelledby="source-title">
+<h2 id="source-title">Open evaluation evidence</h2>
+<div class="controls"><label for="file">Local benchmark JSON</label><input type="file" id="file" accept=".json,application/json"></div>
+<p class="quiet">For the reference run, select <code>docs/evidence/first-mind/evaluation.json</code> from the checkout.</p>
+<p id="status" role="status" class="quiet">No report loaded. This page makes no network requests.</p>
+</section>
+<div id="report" hidden>
+<section aria-labelledby="summary-title">
+<h2 id="summary-title">Evaluation scope</h2>
+<div id="tiles" class="grid"></div>
+<p id="decision" class="notice"></p>
+<details><summary>Split and case provenance</summary><div id="splits" class="scroll" tabindex="0"></div></details>
+</section>
+<section aria-labelledby="comparison-title">
+<h2 id="comparison-title">Forecast comparison</h2>
+<div class="controls"><label for="horizon">Forecast horizon</label><select id="horizon"></select></div>
+<p class="quiet">Compare the same target and horizon. MAE is mean absolute error; lower is better. A dash means the evidence did not report that value, not zero.</p>
+<div id="errors" class="scroll" tabindex="0"></div>
+<h3>Overall normalized error</h3>
+<p class="quiet">Held-out normalized MAE across reported targets and horizons. Lower is better. Models can score different rows; check coverage before comparing errors.</p>
+<ul id="aggregate" class="chart" aria-label="Overall normalized errors"></ul>
+<details><summary>Highest-error missions by model</summary><div id="worst" class="scroll" tabindex="0"></div></details>
+</section>
+<section aria-labelledby="warning-title">
+<h2 id="warning-title">Warnings and uncertainty</h2>
+<p class="quiet">Read warning counts alongside coverage. An abstention is not a safe prediction.</p>
+<div id="events" class="scroll" tabindex="0"></div>
+</section>
+</div>
+<footer>Presentation only. This viewer does not verify provenance, integrity, forecast quality, or usability outside the synthetic benchmark.</footer>
+</main>
+<script>
+"use strict";
+const q = id => document.getElementById(id);
+const make = (tag, value) => {
+  const node = document.createElement(tag);
+  if (value !== undefined) node.textContent = value;
+  return node;
+};
+const record = x => x !== null && typeof x === "object" && !Array.isArray(x);
+const display = x => x === null || x === undefined ? "—" :
+  typeof x === "number" ? Number(x.toPrecision(6)).toString() : String(x);
+function table(container, labels, rows) {
+  container.replaceChildren();
+  if (!rows.length) {
+    container.append(make("p", "Not reported."));
+    return;
+  }
+  const t = make("table"), h = t.createTHead().insertRow(), b = t.createTBody();
+  for (const label of labels) {
+    const cell = make("th", label);
+    cell.scope = "col";
+    h.append(cell);
+  }
+  for (const row of rows) {
+    const tr = b.insertRow();
+    row.forEach((value, i) => {
+      const cell = make(i === 0 ? "th" : "td", display(value));
+      if (i === 0) cell.scope = "row";
+      tr.append(cell);
+    });
+  }
+  container.append(t);
+}
+function tile(label, value) {
+  const card = make("div");
+  card.className = "tile";
+  const title = make("span", label);
+  title.className = "label";
+  card.append(title, make("strong", display(value)));
+  q("tiles").append(card);
+}
+const schema = "orion.first-mind-evaluation.v1";
+const models = ["persistence", "physics", "ridge", "boosted", "ensemble"];
+const splits = ["train", "validation", "test"];
+const targetLabels = new Map([
+  ["unmet_metabolism_eta_h","First unmet metabolic demand (h)"],
+  ["food_reserve_mol","Food reserve (mol)"],
+  ["atmospheric_imbalance_fraction","Atmospheric imbalance (fraction)"],
+  ["habitat_o2_kpa","Habitat oxygen (kPa)"],
+  ["habitat_co2_kpa","Habitat carbon dioxide (kPa)"],
+  ["min_battery_kwh","Minimum battery (kWh)"],
+  ["potable_water_mol","Potable water (mol)"],
+  ["nutrient_buffer_growth_mol","Nutrient buffer (mol of growth)"],
+  ["standing_biomass_mol","Standing biomass (mol)"],
+  ["harvested_mol","Harvest (mol)"],
+  ["ecological_stress_fraction","Ecological stress (fraction)"]
+]);
+const rate = x => x === null || (typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= 1);
+const nonnegative = x => x === null || (typeof x === "number" && Number.isFinite(x) && x >= 0);
+const count = x => Number.isSafeInteger(x) && x >= 0;
+const shortText = x => typeof x === "string" && x.length > 0 && x.length <= 300;
+const names = x => Array.isArray(x) && x.length > 0 && x.length <= 64 &&
+  x.every(shortText) && new Set(x).size === x.length;
+const own = (obj, key) => Object.hasOwn(obj, key) ? obj[key] : undefined;
+function percent(x) {
+  return x === null ? null : display(100*x) + "%";
+}
+function valid(r) {
+  if (!record(r) || r.schema !== schema || !names(r.targets) ||
+      !Array.isArray(r.horizons) || !r.horizons.length || r.horizons.length > 16 ||
+      !r.horizons.every(v => count(v) && v > 0 && v <= 8856) ||
+      new Set(r.horizons).size !== r.horizons.length ||
+      !record(r.dataset) || typeof r.dataset.sha256 !== "string" ||
+      !/^[a-f0-9]{64}$/.test(r.dataset.sha256) || !record(r.dataset.split_counts) ||
+      !record(r.selection) || !["candidate","disposition","reason"].every(k => shortText(r.selection[k])) ||
+      !record(r.test)) return false;
+  return splits.every(k => {
+    const s = own(r.dataset.split_counts, k);
+    return record(s) && count(s.missions) && count(s.rows) && names(s.families);
+  }) && models.every(k => {
+    const m = own(r.test, k);
+    return record(m) && nonnegative(m.normalized_mae) && record(m.horizons) &&
+      Array.isArray(m.worst_missions) && m.worst_missions.length <= 64 &&
+      m.worst_missions.every(w => record(w) && (count(w.mission) || shortText(w.mission)) &&
+        shortText(w.family) && nonnegative(w.normalized_mae)) &&
+      r.horizons.every(h => {
+        const v = own(m.horizons, String(h));
+        if (!record(v) || !count(v.total) || !count(v.scored) || v.scored > v.total ||
+            !record(v.mae) || !record(v.events) || !rate(v.interval_coverage)) return false;
+        return r.targets.every(t => {
+          const value = own(v.mae, t);
+          return value === undefined || nonnegative(value);
+        }) && ["tp","fp","tn","fn"].every(e => count(v.events[e])) &&
+          nonnegative(v.events.mean_lead_h);
+      });
+  });
+}
+let current, loadId = 0;
+function compare() {
+  const hour = q("horizon").value, data = current.test;
+  table(q("errors"), ["Target",...models], current.targets.map(t =>
+    [targetLabels.get(t) ?? t,...models.map(k => own(data[k].horizons[hour].mae,t))]));
+  table(q("events"), ["Model","Scored / total","Scored %","Abstained","True alerts","False alerts","True negatives","Misses","Mean lead (h)","Interval coverage"],
+    models.map(k => {
+      const v = data[k].horizons[hour], e = v.events;
+      return [k,v.scored + " / " + v.total,percent(v.total ? v.scored/v.total : null),
+        v.total-v.scored,e.tp,e.fp,e.tn,e.fn,e.mean_lead_h,percent(v.interval_coverage)];
+    }));
+}
+function show(r) {
+  current = r;
+  q("tiles").replaceChildren();
+  for (const k of splits) tile(k + " missions",r.dataset.split_counts[k].missions);
+  tile("Targets",r.targets.length);
+  q("decision").textContent = r.selection.disposition + " · " + r.selection.candidate + ": " + r.selection.reason;
+  const provenance = q("splits");
+  table(provenance,["Split","Missions","Rows","Fault families"],splits.map(k => {
+    const s = r.dataset.split_counts[k];
+    return [k,s.missions,s.rows,s.families.join(", ")];
+  }));
+  provenance.append(make("p","Recorded dataset SHA-256: " + r.dataset.sha256));
+  const scale = Math.max(...models.map(k => r.test[k].normalized_mae ?? 0)) || 1;
+  const chartItems = models.map(k => {
+    const value = r.test[k].normalized_mae;
+    const row = make("li"), label = make("span", k);
+    let bar = make("span");
+    if (value !== null) {
+      bar = make("meter");
+      bar.min = 0;
+      bar.max = scale;
+      bar.value = value;
+      bar.setAttribute("aria-label",k + " normalized MAE");
+    }
+    const announced = make("span",display(value));
+    announced.className = "quantity";
+    row.append(label,bar,announced);
+    return row;
+  });
+  q("aggregate").replaceChildren(...chartItems);
+  table(q("worst"),["Model","Mission","Fault family","Normalized MAE"],
+    models.flatMap(k => r.test[k].worst_missions.map(w => [k,w.mission,w.family,w.normalized_mae])));
+  q("horizon").replaceChildren(...r.horizons.map(h => {
+    const option = make("option",h + " hours");
+    option.value = h;
+    return option;
+  }));
+  compare();
+  q("report").hidden = false;
+}
+q("horizon").addEventListener("change", () => { if (current) compare(); });
+q("file").addEventListener("change", async event => {
+  const id = ++loadId, file = event.target.files[0];
+  q("report").hidden = true;
+  current = undefined;
+  if (!file) {
+    q("status").textContent = "No report loaded.";
+    return;
+  }
+  if (file.size > 2 * 1024 * 1024) {
+    q("status").textContent = "Report exceeds the 2 MiB limit.";
+    event.target.value = "";
+    return;
+  }
+  q("status").textContent = "Reading local report…";
+  try {
+    const r = JSON.parse(await file.text());
+    if (id !== loadId) return;
+    if (!valid(r)) throw new Error("invalid report");
+    show(r);
+    q("status").textContent = "Displayed " + file.name + ". Evidence integrity was not checked.";
+  } catch {
+    if (id === loadId) q("status").textContent = "Cannot display this file. Expected bounded First Mind v1 evaluation JSON.";
+  } finally {
+    if (id === loadId) event.target.value = "";
+  }
+});
+</script>
+</body>
+</html>

@@ -7,7 +7,7 @@ No later work is authorized by passing an earlier test. First Vessel is the merg
 | 01 | First Vessel | inventory reference, typed gate, replay, fault cases; independent review of assumptions and accounting |
 | 02 | First Breath | calibrated multi-compartment ECLSS model; mass/element and energy closure, test fixtures and uncertainty; separate controller contract |
 | 03 | First Garden | executable comparative ecosystem, nutrient and transfer accounting, faults and retained failures; see [validation](FIRST-GARDEN-VALIDATION.md) |
-| 04 | First Mind | offline forecast/diagnostic specialist, versioned datasets, held-out fault families, model cards, comparative baseline |
+| 04 | First Mind | fitted offline specialist and held-out evaluation retained; not promoted over nominal physics; see [validation](FIRST-MIND-VALIDATION.md) |
 | 05 | First Council | nine typed specialist services, arbitration, expiring intents, deterministic conflict resolutions, spoof/replay denials |
 | 06 | First Crisis | seeded fault campaigns, cascading failures, independent watchdog/fallback experiments, multi-failure coverage and unresolved hazards |
 | 07 | First Colony | simulated crew workflows, consent, accessible controls, manual authority, delayed ground communication |
@@ -38,3 +38,5 @@ The mappings are conceptual contracts, not claims about present repository capab
 ## Next engineering slice: Rust differential core
 
 The simulators retain the tested Python 3.12 standard-library reference. WaveLab's compiler was observed in the First Garden preflight, not used for a build. The planned Rust core needs unit types, validated telemetry schema, separate assurance process, deterministic numerical contract, golden fixtures, and cross-platform tests. Keep the reference implementation until differential tests pass. No claim of Rust implementation or physical independence today. For First Mind, define a held-out forecast benchmark and require non-trained baseline comparison and calibrated uncertainty before claiming improvement.
+
+First Mind adds a separate Rust raw score parity experiment only. It does not implement a Rust plant, inference authority, or a product integration. A future First Council phase still requires separate review.
