@@ -1,0 +1,61 @@
+# ORION-Prime
+
+**Autonomous spacecraft and habitat intelligence.**
+*Intelligence in service of life.*
+
+ORION-Prime is a research program for a local-first, multi-intelligence spacecraft ecosystem supervisor. It is not a chatbot, a flight computer, a medical device, or a life-support controller. Its inaugural milestone, **Operation First Vessel**, is an executable, dependency-free reference simulator and a deliberately limited autonomy experiment.
+
+> **SIMULATION ONLY.** The numbers in this repository are artificial inventory limits, not breathable-atmosphere specifications or real-world control settings. No physical interfaces exist. Do not connect this software to equipment, use it to occupy a sealed chamber, or rely on it for safety.
+
+## First Vessel
+
+- Hourly inventory twin: oxygen and CO₂ stores, water and recovery loss, food, simplified biomass/waste transfer, energy, unmet demand.
+- Three-channel oxygen estimator, stale/duplicate rejection, outlier isolation and explicit uncertainty.
+- Independent expected-versus-observed residual monitors across five quantities.
+- Deterministic finite-action, worst-case four-hour lookahead over 16 actions and three hypothesized disturbances; no trained neural weights.
+- Nine specialist advisory reports, including explicit abstention for navigation and medicine.
+- Simulation-only authority gate and fallback on missing sensor quorum or executive outage.
+- Ten reproducible fault scenarios, logged breaches, SHA-256 evidence chain and full deterministic replay.
+- Cross-platform CI matrix and standard-library tests.
+
+## Run locally
+
+Requires Python 3.12+; no packages or network needed after checkout.
+
+```sh
+python -m unittest discover -s tests -v
+python -m orion campaign
+python -m orion simulate --scenario hidden_sink --hours 72 --output mission.json
+python -m orion verify mission.json
+```
+
+The optional output file must not exist. `simulate --hours 8856` explores the proposed 369-day mission, but **does not claim survival**: reserves are finite, and the model is intentionally incomplete. Breaches are reported as experiment results, not suppressed and not equivalent to CLI errors. Verification reconstructs the experiment with this code revision; a hash is not a signature or a certification.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    P[Simulated plant] --> S[Sensor reconciliation]
+    S --> T[State estimate and flow audit]
+    T --> C[Nine specialist reports]
+    T --> E[Executive lookahead]
+    C -. future coordination .-> E
+    E --> G[Simulation authority gate]
+    G -->|admitted| P
+    G -->|denied| F[Fallback model]
+    F --> P
+    T --> L[Evidence ledger]
+    G --> L
+```
+
+The council reports are recorded but do not yet vote on or control the optimizer. Independent hardware control, watchdogs, physical isolation and an actual human override are future design requirements, not implemented safety mechanisms.
+
+## Research and governance
+
+- [Master architecture and seven-response synthesis](docs/MASTER-SPEC.md)
+- [Advanced architecture options and research references](docs/RESEARCH.md)
+- [Safety case and authority boundary](docs/SAFETY.md)
+- [Nine operations roadmap and PHI369 interfaces](docs/ROADMAP.md)
+- [Initial evidence](docs/VALIDATION.md)
+
+Existing MIT license retained. No external project integration or flight qualification implied.
