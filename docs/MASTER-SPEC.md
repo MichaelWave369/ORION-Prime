@@ -119,3 +119,7 @@ The additive `orion.witness` layer consumes sequenced, content-digested frames w
 ## First Discriminating Observation: finite alternatives and metrology
 
 The additive `orion.discrimination` layer uses a two-element set of physically plausible local hypotheses. It records primary and numeric reference observations, declared dependency and calibration, verified primary fixture lineage and latent truth in separate evaluation layers. Selection ranks existing simulated readouts using prospective separation, cost, weighted mission relevance, declared latency and shared dependencies; it has no actuator or execution interface. Cold replay extends the pinned prefix with a separate observation-selection chain. The separate quarter-hour fixture evolves its own stock every substep; it is not an interpolation of hourly ORION or an integrated native subhour plant. See [the Phase 10 design](FIRST-DISCRIMINATING-OBSERVATION.md).
+
+## Clock-domain assurance and subminute power research
+
+[First Clock Independence](FIRST-CLOCK-INDEPENDENCE.md) adds an explicit synthetic feeder and service buffer on the inherited minute habitat. Timestamp qualification, lineage overlap, uncertainty and event-to-episode matching remain a separate non-actuating layer. Edge-known integration schedules are evaluator-only; the candidate receives only delivered observations. Neither exact conservation nor declared disjoint clocks proves real hardware behavior, physical independence or readiness. See [validation](FIRST-CLOCK-INDEPENDENCE-VALIDATION.md).

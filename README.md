@@ -113,3 +113,7 @@ Existing MIT license retained. No external project integration or flight qualifi
 ### First Temporal Corroboration (Operation 11)
 
 The [temporal architecture](docs/FIRST-TEMPORAL-CORROBORATION.md) advances a separate fixed-point synthetic habitat at minute and coarser steps without interpolation. See the [validation record](docs/FIRST-TEMPORAL-CORROBORATION-VALIDATION.md) and [offline read-only station](docs/first-temporal-corroboration-observatory.html). The observer is **not promoted**; this adds no execution authority.
+
+### First Clock Independence (Operation 12)
+
+[Research design](docs/FIRST-CLOCK-INDEPENDENCE.md), [results and replay](docs/FIRST-CLOCK-INDEPENDENCE-VALIDATION.md), and the [read-only offline Observatory](docs/first-clock-independence-observatory.html) cover clock lineage, subminute synthetic power-loss experiments and exact checkpoint replay. No advisory is promoted and no execution authority is created.

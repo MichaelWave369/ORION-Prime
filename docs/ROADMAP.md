@@ -15,9 +15,10 @@ No later work is authorized by passing an earlier test. First Vessel is the merg
 | 09 | First Witness Integrity | pinned fixture-lineage checks, independent witnesses, separate evidence and relapse decisions, forensic replay; not promoted |
 | 10 | First Discriminating Observation | blinded paired trajectories, non-actuating numerical references, bounded observation selection, multirate fixture and integrated replay; not promoted |
 | 11 | First Temporal Corroboration | integrated minute evolution, clock intervals, event-triggered polling and seven-chain replay; not promoted |
-| 12 | First Colony | simulated crew workflows, consent, accessible controls, manual authority, delayed ground communication |
-| 13 | First Voyage | 369-day and accelerated mission studies, aging/spares, mission scorecards, independent replay and no hidden breaches |
-| 14 | First Habitat | separately authorized, professionally assessed unoccupied non-hazardous lab testbed; no occupied/flight operation implied |
+| 12 | First Clock Independence | simulated clock dependency graph, edge-aware short power events and independent-process replay; not promoted |
+| 13 | First Colony | simulated crew workflows, consent, accessible controls, manual authority, delayed ground communication |
+| 14 | First Voyage | 369-day and accelerated mission studies, aging/spares, mission scorecards, independent replay and no hidden breaches |
+| 15 | First Habitat | separately authorized, professionally assessed unoccupied non-hazardous lab testbed; no occupied/flight operation implied |
 
 ## Proposed PHI369 boundaries
 
@@ -59,3 +60,5 @@ First Witness Integrity demonstrates exact cold replay through graph changes, in
 First Discriminating Observation tests identical telemetry from simulation pairs, where independent reference data sometimes resolves the distinction. The recovery candidate remains not promoted. The recommended next slice is **First Temporal Corroboration**, testing what evidence remains visible at short durations without making degraded observation equivalent to a physical hazard. Nothing here authorizes a later phase or an operational use.
 
 First Temporal Corroboration separates physical state, receipt time and permissions. The minute solver exposed a cutoff that coarser integration erased; the new advisory is **not promoted**. Recommended next research only: **First Clock Independence**, with independently generated freshness challenges and fault domains, distinct sensing principles, a new blinded transient benchmark, and no reduction in safety or replay gates. [Validation](FIRST-TEMPORAL-CORROBORATION-VALIDATION.md).
+
+First Clock Independence detects ten modeled short power interruptions in the edge-aware solver, but the sensor-to-episode decision remains **not promoted**. Recommended next research: **First Relapse Association**, with matched capture pairs, bounded detection intervals, held-out censoring controls, and explicit recurring-episode identity. See [validation](FIRST-CLOCK-INDEPENDENCE-VALIDATION.md).

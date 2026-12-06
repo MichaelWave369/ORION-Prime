@@ -79,3 +79,12 @@ jobs:
         run: |
           rustc --edition 2021 -D warnings -O native/first-temporal-corroboration/main.rs -o "$RUNNER_TEMP/orion-temporal-probe"
           python native/first-temporal-corroboration/check.py --binary "$RUNNER_TEMP/orion-temporal-probe"
+      - name: First Clock Independence exact campaign and cold replay
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: python -m orion.independence reproduce --bundle docs/evidence/first-clock-independence --manifest-sha256 a4a672c01b5a981cffaa0f6f0506aba4a816afc22813e276205bdfec210eea1e
+      - name: First Clock Independence Rust and Python clock parity
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        shell: bash
+        run: |
+          rustc --edition 2021 -D warnings -O native/first-clock-independence/main.rs -o "$RUNNER_TEMP/orion-clock-independence"
+          python native/first-clock-independence/check.py --binary "$RUNNER_TEMP/orion-clock-independence"
