@@ -94,3 +94,12 @@ operator fixture can admit a plan but never cause an effect. This local
 contract borrows Vibe's separation of intent, policy and approval without
 claiming Vibe interoperability. First Mind's checkpoints and policy stay
 unchanged; the separate equal-telemetry hybrid was not promoted.
+
+## First Crisis implementation checkpoint
+
+[First Crisis](FIRST-CRISIS.md) keeps authoritative synthetic truth distinct
+from common observed packets, deterministic threshold alarms, Council shadow
+hypotheses, an independent bounded watchdog, and exact restart evidence.
+Process recovery resumes only the existing simulation; no historical fixture
+approval can regain authority. The research variants are not promoted and
+the simulation's existing safety gates remain unchanged.

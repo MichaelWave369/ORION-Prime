@@ -27,3 +27,10 @@ jobs:
       - name: First Council exact Linux report replay
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
         run: python -m orion.council reproduce --bundle docs/evidence/first-council --manifest-sha256 14a481cf504b286de3f8acf39a250948f7ec24e89072d0f731b1cc77157cf398
+      - name: First Crisis exact Linux sample and process replay
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        shell: bash
+        run: |
+          python -m orion.crisis reproduce --bundle docs/evidence/first-crisis --manifest-sha256 e67d589d87c7bb34e05699d40d5d58ed551af13c75f98792d7d73210a5c4c611
+          rustc --edition 2021 -D warnings -O native/first-crisis/main.rs -o "$RUNNER_TEMP/orion-crisis-watchdog"
+          python native/first-crisis/check.py --binary "$RUNNER_TEMP/orion-crisis-watchdog"
