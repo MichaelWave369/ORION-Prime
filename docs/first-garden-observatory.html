@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>First Garden Observatory | ORION-Prime</title>
+<style>
+:root {color-scheme:dark;font:100%/1.55 system-ui,sans-serif;background:#101915;color:#edf5ef;--accent:#92e8a6;--edge:#3f6852;--panel:#17271e}
+* {box-sizing:border-box}
+body {margin:0}
+main {max-width:66rem;padding:clamp(1rem,4vw,3rem);margin:auto}
+h1 {margin:0;font-size:clamp(2rem,5vw,3rem);line-height:1.15}
+h2 {font-size:1.2rem}
+.eyebrow {font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.limit {padding:.7rem 1rem;border-left:.2rem solid var(--accent);background:var(--panel)}
+label {font-weight:650}
+button,input,select {font:inherit;accent-color:var(--accent);max-width:100%}
+button,select {padding:.28rem .5rem;color:inherit;background:#223a2b;border:1px solid var(--edge);border-radius:.3rem}
+:focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+#timeline {width:100%;display:block;margin:.5rem 0}
+nav {display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+#position {width:6rem}
+#trend-chart {display:block;width:100%;height:auto;max-width:54rem;border:1px solid var(--edge);background:#122017}
+#trend-chart path {fill:none;stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke}
+#trend-chart line {stroke:#e5b66f;stroke-width:1.5;vector-effect:non-scaling-stroke}
+#trend-chart circle {fill:#e5b66f}
+.columns {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem}
+.panel {background:var(--panel);border:1px solid var(--edge);border-radius:.5rem;padding:0 1rem 1rem}
+dl {margin:0}
+dl div {display:grid;grid-template-columns:1fr auto;gap:.6rem;border-bottom:1px solid var(--edge);padding:.35rem 0}
+dd {margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#violations {overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<header><p class="eyebrow">ORION-Prime · Operation First Garden</p><h1>First Garden Observatory</h1>
+<p>Explore simulated habitat supplies, resource flows, and faults from a local report.</p>
+<p class="limit"><strong>Simulation only.</strong> Values are not operational limits or evidence of physical safety. This viewer does not verify the evidence chain or run any simulation.</p></header>
+<label for="report">Open a First Garden JSON report</label><br>
+<input type="file" id="report" accept=".json,application/json">
+<p id="status" role="status">Nothing loaded. Reports stay on this device.</p>
+<section id="results" hidden aria-label="Mission results">
+<h2 id="mission"></h2>
+<label for="timeline">Mission position</label>
+<input type="range" id="timeline" min="1" step="1" value="1">
+<nav aria-label="Jump through mission">
+<button type="button" id="first">First</button><button type="button" id="previous">Previous</button>
+<label for="position">Row</label><input type="number" id="position" min="1" step="1" value="1">
+<button type="button" id="jump">Go</button>
+<button type="button" id="next">Next</button><button type="button" id="last">Last</button>
+</nav>
+<p id="tick" aria-live="polite"></p>
+<section class="panel" aria-labelledby="trend-title">
+<h2 id="trend-title">Mission trend</h2>
+<label for="metric">Plot</label> <select id="metric"></select>
+<p id="trend-description"></p>
+<svg id="trend-chart" viewBox="0 0 720 130" role="img" aria-labelledby="trend-description">
+<path id="trace"></path><line id="marker" y1="8" y2="122"></line><circle id="point" r="4"></circle>
+</svg>
+</section>
+<div class="columns">
+<section class="panel" aria-labelledby="supplies-title"><h2 id="supplies-title">Supplies and atmosphere</h2><dl id="supplies"></dl></section>
+<section class="panel" aria-labelledby="flows-title"><h2 id="flows-title">Transfers this tick</h2><dl id="flows"></dl></section>
+</div>
+<h2>Reported violations this tick</h2><ul id="violations"></ul>
+</section>
+</main>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const maxReportBytes = 64 * 1024 * 1024;
+const maxRows = 8856;
+const schema = "orion.first-garden.v1";
+const supplyFields = [
+  ["edible_mol", "Edible crop pool", "mol"], ["standing_mol", "Standing crop pool", "mol"],
+  ["nutrient_n_mol", "Available nitrogen", "mol"], ["water_mol", "Water reserve", "mol"],
+  ["food_mol", "Food reserve", "mol"], ["battery_kwh", "Battery", "kWh"],
+  ["habitat_o2_kpa", "Habitat oxygen partial pressure", "kPa"],
+  ["habitat_co2_kpa", "Habitat carbon dioxide partial pressure", "kPa"],
+  ["habitat_temperature_k", "Habitat temperature", "K"], ["habitat_pressure_kpa", "Habitat pressure", "kPa"]
+];
+const flowFields = [
+  ["growth_mol", "Growth", "mol"], ["harvest_mol", "Harvest", "mol"],
+  ["decomposed_mol", "Decomposition", "mol"], ["recovered_water_mol", "Recovered water", "mol"],
+  ["garden_kwh", "Garden electricity", "kWh"]
+];
+const fmt = new Intl.NumberFormat("en", {maximumSignificantDigits: 7});
+const number = n => Number.isFinite(n) ? fmt.format(n) : "Not reported";
+const object = x => x !== null && typeof x === "object" && !Array.isArray(x);
+const boundedLabel = x => typeof x === "string" && x.trim().length > 0 && x.length <= 120;
+let loaded = null, selected = 0, pending = 0, trend = null;
+const status = byId("status"), timeline = byId("timeline"), position = byId("position"), metric = byId("metric");
+const collections = {indicators:supplyFields, flows:flowFields};
+const indices = Object.entries(collections).flatMap(([group, fields]) => fields.map(field => [group,...field]));
+
+function scalarFields(obj, fields) {
+  return object(obj) && fields.every(([key]) => !(key in obj) || Number.isFinite(obj[key]));
+}
+function validate(value) {
+  if (!object(value) || value.schema !== schema || !boundedLabel(value.mode) ||
+      !boundedLabel(value.scenario) || !Array.isArray(value.rows) ||
+      !Number.isInteger(value.hours) || value.hours < 1 || value.hours > maxRows ||
+      value.rows.length !== value.hours) {
+    throw new Error("Expected a First Garden v1 JSON report with up to 8,856 hourly rows.");
+  }
+  let previous = null;
+  const rows = value.rows.map(row => {
+    if (!object(row) || !Number.isInteger(row.tick) || row.tick < 0 || row.tick > maxRows ||
+        (previous !== null && row.tick !== previous + 1) ||
+        !scalarFields(row.indicators, supplyFields) || !scalarFields(row.flows, flowFields) ||
+        !Array.isArray(row.violations) || row.violations.length > 128 ||
+        !row.violations.every(boundedLabel)) {
+      throw new Error("The report contains an invalid tick, metric, or violation.");
+    }
+    previous = row.tick;
+    // Retain only fields consumed here, not imported summaries, HTML, or arbitrary keys.
+    return {tick:row.tick, violations:row.violations,
+      ...Object.fromEntries(Object.entries(collections).map(([group, fields]) =>
+        [group, Object.fromEntries(fields.map(([key]) => [key, row[group][key]]))]))};
+  });
+  return {mode:value.mode, scenario:value.scenario, rows};
+}
+function table(node, values, fields) {
+  node.replaceChildren();
+  for (const [key, name, unit] of fields) {
+    const row = document.createElement("div"), label = document.createElement("dt"), cell = document.createElement("dd");
+    label.textContent = name;
+    cell.textContent = Number.isFinite(values[key]) ? number(values[key]) + " " + unit : "Not reported";
+    row.append(label, cell);
+    node.append(row);
+  }
+}
+function buildTrend() {
+  if (!loaded) return;
+  const [group, key, label, unit] = indices[Number(metric.value)];
+  if (!trend || trend.group !== group || trend.key !== key) {
+    const values = loaded.rows.map(row => row[group][key]);
+    let min = Infinity, max = -Infinity;
+    for (const value of values) if (Number.isFinite(value)) {
+      min = Math.min(min, value);
+      max = Math.max(max, value);
+    }
+    const x = index => 10 + 700 * index / Math.max(values.length - 1, 1);
+    const span = max - min;
+    // Scaling avoids overflow for finite imported values of opposite signs.
+    const y = val => !span ? 65 : 122 - 114 * (Number.isFinite(span)
+      ? (val - min) / span : (val / 2 - min / 2) / (max / 2 - min / 2));
+    let previousValue = false;
+    const segments = [];
+    if (max !== -Infinity) values.forEach((value, index) => {
+      if (!Number.isFinite(value)) { previousValue = false; return; }
+      segments.push((previousValue ? "L " : "M ") + x(index).toFixed(2) + " " + y(value).toFixed(2));
+      previousValue = true;
+    });
+    byId("trace").setAttribute("d", segments.join(" "));
+    trend = {group, key, values, min, max, x, y};
+  }
+  const {values, min, max, x, y} = trend;
+  const cursor = byId("marker"), point = byId("point"), location = x(selected);
+  cursor.setAttribute("x1", location);
+  cursor.setAttribute("x2", location);
+  point.setAttribute("visibility", Number.isFinite(values[selected]) ? "visible" : "hidden");
+  if (Number.isFinite(values[selected])) {
+    point.setAttribute("cx", location);
+    point.setAttribute("cy", y(values[selected]));
+  }
+  byId("trend-description").textContent = max === -Infinity
+    ? label + ": no values reported."
+    : label + ": " + number(min) + " to " + number(max) + " " + unit +
+      ". Selected row: " + (Number.isFinite(values[selected]) ? number(values[selected]) + " " + unit : "not reported") + ".";
+}
+function render(index) {
+  if (!loaded || !Number.isInteger(index)) return;
+  selected = Math.min(Math.max(index, 0), loaded.rows.length - 1);
+  const row = loaded.rows[selected];
+  timeline.value = position.value = String(selected + 1);
+  byId("tick").textContent = "Tick " + row.tick + " · row " + (selected + 1) + " of " + loaded.rows.length;
+  byId("first").disabled = byId("previous").disabled = selected === 0;
+  byId("next").disabled = byId("last").disabled = selected === loaded.rows.length - 1;
+  table(byId("supplies"), row.indicators, supplyFields);
+  table(byId("flows"), row.flows, flowFields);
+  byId("violations").replaceChildren(...(row.violations.length ? row.violations : ["None reported."]).map(v => {
+    const item = document.createElement("li"); item.textContent = v; return item;
+  }));
+  buildTrend();
+}
+indices.forEach(([, , label], index) => {
+  const option = document.createElement("option");
+  option.textContent = label;
+  option.value = String(index);
+  metric.append(option);
+});
+byId("report").addEventListener("change", async event => {
+  const task = ++pending, file = event.target.files[0];
+  loaded = trend = null;
+  byId("results").hidden = true;
+  if (!file) { status.textContent = "Nothing loaded."; return; }
+  status.textContent = "Reading local report…";
+  try {
+    if (!file.size || file.size > maxReportBytes) throw new Error("Choose a nonempty JSON report no larger than 64 MiB.");
+    let data;
+    try { data = JSON.parse(await file.text()); }
+    catch { throw new Error("Could not read the file as JSON."); }
+    if (task !== pending) return;
+    loaded = validate(data);
+    byId("mission").textContent = loaded.mode + " · " + loaded.scenario;
+    timeline.max = position.max = String(loaded.rows.length);
+    byId("results").hidden = false;
+    render(0);
+    status.textContent = "Report opened locally. Evidence integrity not checked.";
+  } catch (error) {
+    if (task === pending) status.textContent = error.message;
+  }
+});
+timeline.addEventListener("input", () => render(Number(timeline.value) - 1));
+position.addEventListener("keydown", event => {
+  if (event.key === "Enter") render(position.valueAsNumber - 1);
+});
+byId("jump").addEventListener("click", () => render(position.valueAsNumber - 1));
+byId("first").addEventListener("click", () => render(0));
+byId("previous").addEventListener("click", () => render(selected - 1));
+byId("next").addEventListener("click", () => render(selected + 1));
+byId("last").addEventListener("click", () => render(loaded.rows.length - 1));
+metric.addEventListener("change", buildTrend);
+</script>
+</body>
+</html>
