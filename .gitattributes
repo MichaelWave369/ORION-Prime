@@ -4,3 +4,5 @@ docs/evidence/first-mind/*.json -text
 docs/evidence/first-council/*.json -text
 
 docs/evidence/first-crisis/*.json -text
+
+docs/evidence/first-assurance/*.json -text
