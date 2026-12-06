@@ -12,9 +12,10 @@ No later work is authorized by passing an earlier test. First Vessel is the merg
 | 06 | First Crisis | seeded fault campaigns, cascading failures, independent watchdog/fallback experiments, multi-failure coverage and unresolved hazards |
 | 07 | First Assurance | incident correlation, raw audit, independent stop witnesses, fresh held-out comparisons, isolated process/journal recovery; recovery promotion gate not met |
 | 08 | First Recovery | independent witness contracts, relapse tracking, common-mode challenges, integrated process replay; not promoted |
-| 09 | First Colony | simulated crew workflows, consent, accessible controls, manual authority, delayed ground communication |
-| 10 | First Voyage | 369-day and accelerated mission studies, aging/spares, mission scorecards, independent replay and no hidden breaches |
-| 11 | First Habitat | separately authorized, professionally assessed unoccupied non-hazardous lab testbed; no occupied/flight operation implied |
+| 09 | First Witness Integrity | pinned fixture-lineage checks, independent witnesses, separate evidence and relapse decisions, forensic replay; not promoted |
+| 10 | First Colony | simulated crew workflows, consent, accessible controls, manual authority, delayed ground communication |
+| 11 | First Voyage | 369-day and accelerated mission studies, aging/spares, mission scorecards, independent replay and no hidden breaches |
+| 12 | First Habitat | separately authorized, professionally assessed unoccupied non-hazardous lab testbed; no occupied/flight operation implied |
 
 ## Proposed PHI369 boundaries
 
@@ -50,3 +51,5 @@ First Crisis adds nine fault families, shadow comparison, watchdog parity and ex
 First Assurance is a separately scoped research comparison. The candidate is **not promoted**: it detected more episodes but declared some recoveries before the simulator's independent recovery criterion. The next recommended slice, **First Recovery**, should harden recovery witnesses and test a fresh independently designed blind benchmark with weaker and shared-failure instruments. It does not authorize First Colony or physical testing. See [First Assurance validation](FIRST-ASSURANCE-VALIDATION.md).
 
 First Recovery adds independent observed witness requirements and exact full-process replay. Its shadow approach is **not promoted**: premature claims, delayed confirmations, and false relapse alarms remain. Next recommendation: **First Witness Integrity**, to independently test provenance across shared failures and distinguish evidence loss or bad probes from renewed physical harm on another blind campaign. This is a recommendation, not authorization to proceed or to use the system physically.
+
+First Witness Integrity demonstrates exact cold replay through graph changes, invalidation and physical relapse. It is **not promoted**: hidden common-mode dependencies can survive fixture validation and stricter corroboration excludes genuine recovery and relapse windows. The recommended next slice is **First Discriminating Observation**: add independently designed, non-actuating reference channels and evaluate (1) how they distinguish paired worlds and (2) whether brief critical relapses remain visible. No later operation is authorized by these findings.

@@ -8,3 +8,5 @@ docs/evidence/first-crisis/*.json -text
 docs/evidence/first-assurance/*.json -text
 
 docs/evidence/first-recovery/*.json -text
+
+docs/evidence/first-witness-integrity/*.json -text

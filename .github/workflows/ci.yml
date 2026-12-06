@@ -52,3 +52,12 @@ jobs:
         run: |
           rustc --edition 2021 -D warnings -O native/first-recovery/main.rs -o "$RUNNER_TEMP/orion-recovery-probe"
           python native/first-recovery/check.py --binary "$RUNNER_TEMP/orion-recovery-probe"
+      - name: First Witness Integrity exact simulation and cold process replay
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: python -m orion.witness reproduce --bundle docs/evidence/first-witness-integrity --manifest-sha256 9b3350f455f6d0ce3e937424f845214ae91bc3884d8536e81b54bb8c4fd91f3c
+      - name: First Witness Integrity Rust and Python graph parity
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        shell: bash
+        run: |
+          rustc --edition 2021 -D warnings -O native/first-witness-integrity/main.rs -o "$RUNNER_TEMP/orion-witness-probe"
+          python native/first-witness-integrity/check.py --binary "$RUNNER_TEMP/orion-witness-probe"

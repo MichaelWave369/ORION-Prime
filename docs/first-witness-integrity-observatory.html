@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-hKW+7fzrqXi27byCDUH9erAvWi6tIuk3zpm3zRCL8A0='; base-uri 'none'; form-action 'none'">
+<title>ORION-Prime · Witness Integrity Observatory</title>
+<style>
+:root{color-scheme:dark;--bg:#10101a;--surface:#1b1c2c;--text:#f6f3ff;--muted:#c6bfd4;--line:#484362;--violet:#dcc0ff;--cyan:#85eadf;--gold:#ffcc85;--pink:#ffc1cf}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at top right,#23416a 0%,var(--bg) 45%);color:var(--text);font:1rem/1.5 system-ui,sans-serif}
+header,main,footer{width:min(100% - 2rem,1220px);margin-inline:auto} header{padding:clamp(1.8rem,6vw,4rem) 0 1.1rem}
+h1,h2,h3,p{margin-top:0;overflow-wrap:anywhere} h1{font-size:clamp(2.2rem,7vw,4.6rem);line-height:1;letter-spacing:-.058em;margin-bottom:.6rem}
+h2{font-size:1.22rem;margin-bottom:.45rem} h3{font-size:1rem;margin-bottom:.3rem} p{margin-bottom:.8rem}
+.eyebrow{font:700 .79rem/1.5 ui-monospace,monospace;color:var(--violet);letter-spacing:.13em;text-transform:uppercase}
+.muted,.empty{color:var(--muted)} .truth{color:var(--gold)} .observed{color:var(--cyan)} .inferred{color:var(--violet)} .warn{color:var(--pink)}
+.tags{display:flex;gap:.45rem;flex-wrap:wrap} .tag{border:1px solid var(--line);border-radius:2rem;padding:.1rem .55rem;font-size:.84rem}
+.panel{min-width:0;border:1px solid var(--line);background:var(--surface);border-radius:.74rem;padding:.85rem 1rem}
+.grid{display:grid;gap:.8rem;margin:.8rem 0 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.controls{display:grid;gap:.65rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+label{display:block;font-weight:650;margin-bottom:.2rem}
+input,select,button{width:100%;min-width:0;padding:.44rem .5rem;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:.4rem;font:inherit}
+button{cursor:pointer} button:disabled,select:disabled{cursor:default;color:var(--muted)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px} #status{min-height:1.5rem;margin:.45rem 0 0}
+#step{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.35rem}
+.full{margin-top:.8rem}
+.table-wrap{max-width:100%;overflow:auto;border:1px solid var(--line);border-radius:.4rem}
+table{border-collapse:collapse;width:100%;font-size:.87rem}
+td,th{border-bottom:1px solid var(--line);text-align:left;padding:.4rem .6rem;vertical-align:top;overflow-wrap:anywhere}
+tbody tr:last-child>*{border-bottom:0} thead{background:var(--bg)} th[scope=row]{min-width:10rem}
+details{border-top:1px solid var(--line);padding:.42rem 0} summary{cursor:pointer;color:var(--text);overflow-wrap:anywhere}
+pre{max-height:24rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:.25rem 0;color:var(--muted);font:.85rem/1.45 ui-monospace,monospace}
+.arrow{color:var(--violet);padding:0 .5em} ul{padding-inline-start:1.35rem;margin:.3rem 0}
+#timeline{display:flex;gap:3px;flex-wrap:wrap;margin:.5rem 0;min-height:.8rem} #timeline button{width:1.18rem;height:1.4rem;padding:0;line-height:1rem;border-radius:3px}
+#timeline .active{color:var(--gold);border-color:var(--gold)} #timeline .damage{color:var(--pink);border-color:var(--pink)}
+#timeline .signal{color:var(--cyan);border-color:var(--cyan)} #timeline [aria-current=true]{outline:2px solid var(--violet);outline-offset:1px}
+.note{font-size:.88rem} footer{color:var(--muted);padding:1rem 0 2rem}
+</style>
+</head>
+<body>
+<header>
+<p class="eyebrow">ORION-Prime / Operation 09</p>
+<h1>Witness Integrity Observatory</h1>
+<p class="muted">Two readings can look independent and still share the same power supply, clock, or evidence chain. Inspect what was declared, what the fixture actually supports, and where ORION refused to draw a conclusion.</p>
+<div class="tags"><span class="tag truth">Simulation only</span><span class="tag observed">Read-only &amp; offline</span><span class="tag inferred">No execution authority</span></div>
+</header>
+<main>
+<section class="panel" aria-labelledby="source">
+<h2 id="source">Load local evidence</h2>
+<div class="controls">
+<div><label for="files">Witness Integrity JSON files</label><input id="files" type="file" accept=".json,application/json" multiple></div>
+<div><label for="run">Simulation run</label><select id="run" disabled><option>No run loaded</option></select></div>
+<div><label for="tick">Retained hour</label><div id="step"><button type="button" id="prev" aria-label="Previous retained hour" disabled>←</button><select id="tick" disabled><option>No timeline loaded</option></select><button type="button" id="next" aria-label="Next retained hour" disabled>→</button></div></div>
+</div>
+<p id="status" class="muted" role="status">Choose campaign.json, retained timeline reports, run metrics, raw alarms, forensics, paired challenge, or restart reports from the First Witness Integrity evidence. Selecting files replaces the previous selection.</p>
+</section>
+<section class="panel full" aria-labelledby="timeline-title">
+<h2 id="timeline-title">Witness integrity timeline <span id="context" class="muted note"></span></h2>
+<p class="muted note">Each mark opens a retained hour: <span class="truth">F = modeled hazard</span>, <span class="warn">D = residual burden</span>, <span class="observed">W = recovery claim</span>, I = integrity warning, A = alarm, · = none shown. Absence from this view is not evidence of absence.</p>
+<div id="timeline" role="group" aria-label="Retained timeline samples"></div>
+</section>
+<div class="grid">
+<section class="panel"><h2 class="truth">Simulator truth</h2><p class="muted note">Evaluator only. Not a diagnostic input.</p><div id="truth"></div></section>
+<section class="panel"><h2 class="observed">Observed telemetry</h2><p class="muted note">Evidence available to the experimental approaches. Multiple reports from one source are not independent witnesses.</p><div id="observed"></div></section>
+<section class="panel"><h2 class="inferred">Incidents, relapse &amp; evidence loss</h2><p class="muted note">Keep corroborated relapse, suspected relapse, and missing or stale evidence distinct.</p><div id="incidents"></div></section>
+<section class="panel"><h2 class="observed">Raw &amp; correlated alarms</h2><p class="muted note">Summaries do not replace raw records or suppress deterministic safety alarms.</p><div id="alarms"></div></section>
+<section class="panel"><h2 class="inferred">Fixture lineage &amp; dependencies</h2><p class="muted note">Declared provenance and validated fixture lineage are different. Neither establishes physical authenticity.</p><div id="graph"></div></section>
+<section class="panel"><h2 class="inferred">Witness integrity, contracts &amp; decisions</h2><p class="muted note">Check fixture-trusted origins, correlated groups, blocked evidence and contracts. No permission, stop or abort here controls equipment.</p><div id="assurance"></div></section>
+</div>
+<section class="panel full"><h2>Comparative benchmark</h2><p class="muted note">Scores are for the declared experimental scenarios. A favorable metric or accepted simulation contract does not confer permission.</p><div id="benchmark"></div></section>
+<section class="panel full"><h2>Forensic cases</h2><p class="muted note">Trace rejected claims and discrepancies to their retained evidence. A case classification is not a new authorization.</p><div id="forensics"></div></section>
+<section class="panel full"><h2>Cold restart evidence</h2><p class="muted note">Retained independent-process cases can be inspected, not re-executed here. Historical approval is not revived by replay.</p><div id="restart"></div></section>
+</main>
+<footer>This viewer does not verify SHA-256 or promote a diagnostic approach. Independently reproduce evidence before using the results.</footer>
+<script>
+"use strict";
+const by = id => document.getElementById(id);
+const element = (name, value, cls) => {
+  const node = document.createElement(name);
+  if (value !== undefined) node.textContent = String(value);
+  if (cls) node.className = cls;
+  return node;
+};
+const append = (target, ...nodes) => { target.append(...nodes); return target; };
+const obj = x => x !== null && typeof x === "object" && !Array.isArray(x);
+const list = x => Array.isArray(x) ? x : [];
+const pick = (x, ...keys) => keys.map(k => x?.[k]).find(v => v !== undefined);
+const keyLabel = x => x.replaceAll("_", " ");
+const empty = message => element("p", message, "empty");
+const MAX_FILES = 32, MAX_BYTES = 32 * 1024 * 1024, MAX_ROWS = 20000, MAX_RUNS = 256, GRAPH_MAX = 128;
+let state = {runs:[], reports:[], restarts:[], audit:[], forensics:[], paired:[]}, request = 0;
+const sets = ["truth","observed","incidents","alarms","graph","assurance","benchmark","forensics","restart"];
+const parts = {
+  truth: r => pick(r,"truth","ground_truth","simulator_truth"),
+  observed: r => pick(r,"observed","observation","telemetry","packet"),
+  incidents: r => pick(r,"incidents","inferred","inference","diagnosis"),
+  raw: r => pick(r,"raw_alarms","raw","alarms"),
+  correlated: r => pick(r,"correlated_alarms","correlated","incident_alerts","operator_alerts"),
+  assurance: r => pick(r,"assurance","monitor","assurance_decision"),
+  guardian: r => pick(r,"guardian","guardian_decision"),
+  recovery: r => pick(r,"recovery","recovery_verification"),
+};
+const hour = r => pick(r,"tick","hour","t");
+const runLabel = r => String(pick(r,"name","id","scenario","run_id") ?? "Unnamed run");
+const runKey = r => JSON.stringify([runLabel(r),r?.hours ?? null]);
+const runTitle = r => runLabel(r)+(Number.isSafeInteger(r?.hours) ? " · "+r.hours+" h":"");
+const rows = r => list(pick(r,"timeline","rows","trace","samples","ticks"));
+const truthActive = x => Array.isArray(x) ? x.length > 0 : obj(x) ? Object.values(x).some(truthActive) : !!x;
+const validHour = v => Number.isSafeInteger(v) && v >= 0 && v <= 100000;
+function details(title, value, opened=false){
+  const wrapper=element("details");
+  wrapper.open=opened;
+  return append(wrapper,element("summary",title),element("pre",JSON.stringify(value,null,2)));
+}
+function field(target, title, value, opened=false){
+  if (value !== undefined && value !== null) target.append(details(title,value,opened));
+}
+function table(target, heads, body) {
+  const tr=element("tr");
+  for(const h of heads){const col=element("th",h);col.scope="col";tr.append(col);}
+  const tb=element("tbody");
+  for(const row of body){
+    const line=element("tr");
+    row.forEach((v,i)=>{const td=element(i===0?"th":"td",v ?? "Not recorded");if(i===0)td.scope="row";line.append(td);});
+    tb.append(line);
+  }
+  const wrap=element("div",undefined,"table-wrap");wrap.tabIndex=0;
+  target.append(append(wrap,append(element("table"),append(element("thead"),tr),tb)));
+}
+function populateGraph(target, deps){
+  if(!deps){target.append(empty("No fixture dependency graph recorded in the selected evidence."));return;}
+  const upstream = Array.isArray(deps) ? deps : Object.entries(deps).flatMap(([from, targets])=>list(targets).map(to=>[from,to]));
+  const ul=element("ul");
+  for(const edge of upstream.slice(0,GRAPH_MAX)){
+    const [from,to,label] = Array.isArray(edge) ? edge : [pick(edge,"from","source","cause"),pick(edge,"to","target","effect"),edge?.label];
+    if(typeof from!=="string" || typeof to!=="string")continue;
+    ul.append(append(element("li"),element("span",from),element("span","→","arrow"),element("span",to),...(label?[element("span"," ("+label+")")]:[])));
+  }
+  if(ul.childNodes.length) target.append(ul);
+  target.append(details("Dependency source data",deps,!ul.childNodes.length));
+}
+function renderBenchmark(run){
+  const target=by("benchmark");
+  const doc=state.reports.find(x=>pick(x,"comparison","benchmark","metrics","aggregate")!==undefined);
+  const benchmark=pick(doc,"comparison","benchmark","metrics","aggregate");
+  if(benchmark===undefined){target.append(empty("No benchmark summary in the selected evidence."));return;}
+  const outcome=pick(doc,"promotion","disposition","decision","status");
+  if(outcome!==undefined) field(target,"Promotion finding",outcome,true);
+  field(target,"Predeclared promotion gates",doc?.gates,true);
+  field(target,"Integrity metrics, including the unknown-dependency partition",doc?.integrity,true);
+  field(target,"Matching rules and criteria",doc?.criteria);
+  field(target,"Ablation study",doc?.ablations ?? benchmark?.ablations);
+  const metrics=pick(benchmark,"candidates","approaches") ?? benchmark;
+  const names=["A","B","C","D","E"].filter(k=>obj(metrics?.[k]));
+  if(names.length){
+    const labels=[...new Set(names.flatMap(k=>Object.keys(metrics[k])))].filter(k=>names.some(n=>["number","string","boolean"].includes(typeof metrics[n][k])));
+    if(labels.length) table(target,["Measure",...names],labels.slice(0,36).map(l=>[keyLabel(l),...names.map(n=>typeof metrics[n][l]==="object"?null:metrics[n][l])]));
+  }
+  field(target,"Selected run metrics",run?.metrics);
+  target.append(details("Complete recorded benchmark",benchmark));
+}
+function renderRestart(){
+  const target=by("restart");
+  if(!state.restarts.length){target.append(empty("No restart report loaded."));return;}
+  for(const record of state.restarts){
+    const raw=pick(record,"cases","experiments","restarts","restart","comparisons","refusals");
+    const cases=Array.isArray(raw)?raw:obj(raw)?Object.entries(raw).map(([name,e])=>({name,...(obj(e)?e:{result:e})})):[];
+    if(cases.length)for(const c of cases.slice(0,100)){
+      const label=pick(c,"name","case","case_id","id") ?? "Restart case";
+      const outcome=pick(c,"outcome","status","result");
+      target.append(details(label+(typeof outcome==="string"?" · "+outcome:""),c));
+    }
+    if(record.independent_child_processes !== undefined){
+      const fields=["independent_child_processes","all_cold_runs_match","all_tamper_cases_refused","current_authority","external_effects","limits"];
+      field(target,"Cold process summary",Object.fromEntries(fields.filter(k=>record[k]!==undefined).map(k=>[k,record[k]])),true);
+    }
+    if(record.separate_child_processes !== undefined){
+      const keyNames=["separate_child_processes","interrupted_writer_exit","prior_checkpoint_unchanged","pending_is_not_recovery_source","cold_resume_matches_uninterrupted","export_import_matches_uninterrupted","second_fault_reset_recovery","uninterrupted_chain_head","unrecoverable_policy"];
+      const overview=Object.fromEntries(keyNames.filter(k=>record[k]!==undefined).map(k=>[k,record[k]]));
+      target.append(details("Independent-process recovery results",overview,true));
+      field(target,"Failed-closed recovery cases",record.refusals);
+    }
+    target.append(details("Complete restart record",record,!cases.length && record.separate_child_processes===undefined));
+  }
+}
+function renderForensics(){
+  const target=by("forensics");
+  if(!state.forensics.length && !state.paired.length){target.append(empty("No forensic or paired challenge report loaded."));return;}
+  for(const report of state.paired){
+    field(target,"Paired worlds: identical observations, different modeled truth",
+      {world_a_evaluator_truth: report.truth_world_a,world_b_evaluator_truth:report.truth_world_b,
+       same_observed_bytes:report.observed_bytes_equal,same_verdict:report.same_verdict,
+       eligible:report.eligible,expected_result:report.expected,conclusion:report.conclusion},true);
+    field(target,"Paired challenge observation and SHA-256",report);
+  }
+  for(const report of state.forensics){
+    field(target,"Prior consumed benchmark and attribution limits",pick(report,"measured") ? {partition:report.partition, measured:report.measured, attribution_limit:report.attribution_limit} : undefined,true);
+    const input=pick(report,"cases","rows","findings","forensics","failures") ?? list(report.runs).flatMap(run=>list(run.events).map(e=>({scenario:run.scenario,hours:run.hours,event_sha256:run.event_sha256,...e})));
+    const entries=Array.isArray(input)?input:obj(input)?Object.entries(input).map(([name,x])=>({name,...(obj(x)?x:{result:x})})):[];
+    for(const item of entries.slice(0,120)){
+      const label=pick(item,"name","id","case","case_id") ?? [item.scenario,item.family,item.tick===undefined?null:"hour "+item.tick].filter(Boolean).join(" · ") ?? "Forensic case";
+      const classification=pick(item,"classification","disposition","verdict","status","category");
+      field(target,label+(typeof classification==="string"?" · "+classification:""),item);
+    }
+    field(target,"Complete forensic evidence",report,!entries.length);
+  }
+}
+function renderLineage(target,lineage){
+  if(lineage===undefined || lineage===null)return;
+  const rows=familyRows(lineage).slice(0,30);
+  const verifiable=rows.filter(x=>pick(x,"verdict","fixture_verdict","state","status","decision")!==undefined);
+  if(verifiable.length){
+    table(target,["Family","Fixture verdict","Verified groups","Findings"],verifiable.map(x=>{
+      const groups=pick(x,"verified_groups","groups","independent_count");
+      const verdict=pick(x,"verdict","fixture_verdict","state","status","decision");
+      const note=pick(x,"reasons","errors","violations","findings","failures");
+      return [x.family,typeof verdict==="object"?JSON.stringify(verdict):verdict,
+        Array.isArray(groups)?groups.length:typeof groups==="number"?groups:null,
+        Array.isArray(note)?note.join(", "):typeof note==="string"?note:null];
+    }));
+  }
+  for(const x of rows){
+    const name=x.family ?? "family";
+    field(target,"Declared source and dependency labels · "+name,pick(x,"declared","declared_sources","declared_lineage","reported"));
+    field(target,"Fixture-validated source tree · "+name,pick(x,"tree","verified_tree","fixture_tree","validated_nodes","fixture_lineage"));
+    field(target,"Independence and common causes · "+name,pick(x,"groups","grouping","verified_groups","domains"));
+    if(obj(x.channels)){
+      const channelPane=element("details");
+      append(channelPane,element("summary","Fixture channel ancestry · "+name));
+      table(channelPane,["Channel","Claimed source","Fixture status","Validated ancestors (closure)"],
+        Object.entries(x.channels).map(([key,c])=>[key,c?.source,c?.status,list(c?.dependencies).join(", ") || "None established"]));
+      target.append(channelPane);
+    }
+    if(x.registry_sha256!==undefined || x.payload_integrity!==undefined){
+      field(target,"Scope and verification limits · "+name,
+        {fixture_registry_sha256:x.registry_sha256,retained_payload_sha256:x.payload_sha256,
+          payload_integrity:x.payload_integrity,fixture_topology_verified:x.topology_verified,
+          physical_truth_verified:x.observation_truth_verified,execution_authority:x.execution_authority});
+    }
+  }
+  field(target,"Complete provenance evidence",lineage,!verifiable.length);
+}
+function renderTimeline(run, index){
+  const target=by("timeline"), trail=rows(run);
+  target.replaceChildren();
+  const stride=Math.max(1,Math.ceil(trail.length/90));
+  const shown=new Set(trail.filter((_,i)=>i%stride===0 || i===trail.length-1 || i===index));
+  const fragment=document.createDocumentFragment();
+  for(const [i,r] of trail.entries()){
+    if(!shown.has(r))continue;
+    const t=parts.truth(r);
+    const active=truthActive(pick(t,"hazards","hazard_families","direct","active_faults","injected_faults","faults","injections"));
+    const damage=truthActive(pick(t,"residual","residual_damage","persistent_damage","damage","persistent_consequences"));
+    const alarm=truthActive(parts.raw(r)), recovery=parts.recovery(r);
+    const claim=truthActive(pick(recovery,"E_verified_claims","verified_claims","accepted_claims","declared","claims"));
+    const warning=truthActive(pick(r.integrity,"refusals","failures","violations","warnings")) || familyRows(r.integrity ?? r.lineage).some(f=>list(f.failures).length>0 || f.state==="REJECTED");
+    const [mark,cls]=active?["F","active"]:damage?["D","damage"]:warning?["I","damage"]:claim?["W","signal"]:alarm?["A","signal"]:["·","quiet"];
+    const b=element("button",mark,cls);
+    b.type="button";b.setAttribute("aria-label","Hour "+hour(r)+(active?", modeled hazard":"")+(damage?", residual burden":"")+(alarm?", alarm":"")+(claim?", recovery claim":"")+(warning?", integrity warning":""));
+    if(i===index)b.setAttribute("aria-current","true");
+    b.addEventListener("click",()=>{by("tick").selectedIndex=i;render();target.querySelector('[aria-current="true"]')?.focus();});
+    fragment.append(b);
+  }
+  target.append(fragment);
+}
+function familyRows(value){
+  if(Array.isArray(value))return value.filter(obj);
+  if(!obj(value))return [];
+  return Object.entries(value).filter(([,v])=>obj(v)).map(([family,v])=>({family,...v}));
+}
+function renderFamilies(target,value){
+  const rows=familyRows(value).filter(x=>x.state || x.E?.state).slice(0,30);
+  if(!rows.length)return;
+  table(target,["Family","Inferred health","Independent groups","Relapse"],rows.map(x=>{
+    const data=x.E ?? x;
+    return [x.family ?? data.family,data.state,data.independent_count ?? null,
+      data.relapse===undefined?null:data.relapse?"Yes":"No"];
+  }));
+}
+function render(){
+  for(const id of sets)by(id).replaceChildren();
+  const run=state.runs[by("run").selectedIndex];
+  const index=by("tick").selectedIndex, trail=rows(run), row=trail[index];
+  by("prev").disabled=!row || index===0;
+  by("next").disabled=!row || index>=trail.length-1;
+  by("context").textContent=run?"· "+runTitle(run)+(row?" / hour "+hour(row):""):"";
+  renderTimeline(run,index);
+  const truth=parts.truth(row), observed=parts.observed(row), incidents=parts.incidents(row);
+  field(by("truth"),"Hazards, equipment and residual damage",truth,true);
+  field(by("truth"),"Evaluator recovery readiness and relapse",pick(truth,"independently_ready","ready","recovery_ready","true_relapse","relapse"));
+  field(by("truth"),"Whole-habitat stable (evaluator only)",truth?.whole_habitat_stable,true);
+  field(by("truth"),"Run timing and family counts",run?.duration_by_family_ticks);
+  field(by("truth"),"Evaluator fault schedule",pick(run,"schedule","faults"));
+  field(by("truth"),"Evaluator integrity challenges",run?.challenges);
+  field(by("observed"),"Reported sensors and witness packets",observed,true);
+  field(by("observed"),"Declared witness packets (not yet validated)",pick(observed,"witnesses","sources","frames"));
+  field(by("observed"),"Observed reserve measurements",pick(observed,"reserves","reserve_health") ?? (observed?.battery_kwh===undefined?undefined:{battery_kwh:observed.battery_kwh, water_mol:observed.water_mol}));
+  field(by("observed"),"Shared experimental packet",row?.common_observation);
+  renderFamilies(by("incidents"),incidents);
+  field(by("incidents"),"Corroborated, suspected and evidence-lost states",pick(row,"relapse_classifications","lifecycle") ?? incidents,true);
+  field(by("incidents"),"Inferred family health and unresolved findings",incidents,true);
+  field(by("incidents"),"Relapse observations",pick(row,"relapse","relapses") ?? pick(parts.recovery(row),"relapse","relapses"),true);
+  field(by("incidents"),"Lifecycle transitions",row?.transitions,true);
+  field(by("incidents"),"Supporting, missing and contradictory evidence",pick(row,"evidence","uncertainty","contradictions"),true);
+  field(by("alarms"),"Raw alarms",parts.raw(row),true);
+  field(by("alarms"),"Correlated alerts",parts.correlated(row),true);
+  field(by("alarms"),"Independent deterministic limit flags",pick(row,"deterministic_limit_flags","deterministic_limits"),true);
+  field(by("alarms"),"Candidate assessments",row?.candidates);
+  const audit=run && state.audit.find(file=>runKey(file)===runKey(run));
+  const spans=pick(audit,"spans") ?? run?.raw_alarm_runs;
+  if(row && spans){field(by("alarms"),"Raw audit span at this hour",list(spans).find(x=>x?.start<=hour(row) && x?.end>=hour(row)));}
+  if(spans)field(by("alarms"),"Complete run-length raw alarm audit",spans);
+  field(by("assurance"),"Integrity findings and refusals",row?.integrity ?? row?.lineage,true);
+  field(by("assurance"),"Recovery decisions and reported claims",parts.recovery(row),true);
+  const families=familyRows(incidents);
+  for(const f of families.slice(0,30)){
+    const record=f.E ?? f;
+    if(record.contract){
+      field(by("assurance"),"Simulation evidence contract · "+(f.family ?? record.family),record.contract);
+    }
+    if(record.groups){
+      field(by("assurance"),"Declared witness groups · "+(f.family ?? record.family),record.groups);
+    }
+  }
+  field(by("assurance"),"Evidence contract checks",pick(row,"contracts","contract") ?? pick(parts.recovery(row),"contracts","contract"),true);
+  field(by("assurance"),"Proof of independent evidence",pick(parts.recovery(row),"witness_groups","independent_witnesses","witnesses"));
+  field(by("assurance"),"Independent monitor",parts.assurance(row),true);
+  field(by("assurance"),"Guardian",parts.guardian(row),true);
+  const deps=pick(row,"dependencies","causal_graph") ?? pick(run,"dependencies","causal_graph") ?? state.reports.map(r=>pick(r,"dependencies","causal_graph","edges")).find(v=>v!==undefined);
+  populateGraph(by("graph"),deps);
+  renderLineage(by("graph"),pick(row,"lineage","fixture_lineage","provenance"));
+  field(by("graph"),"Simulator-only dependency map",state.reports.map(r=>r.simulator_dependencies).find(Boolean));
+  field(by("graph"),"Active simulation-only edges",truth?.cascade_edges);
+  renderBenchmark(run);renderForensics();renderRestart();
+  for(const id of sets) if(!by(id).childNodes.length)by(id).append(empty(row?"Not recorded for this hour.":"No retained hour selected."));
+}
+function selectRun(){
+  const run=state.runs[by("run").selectedIndex], trail=rows(run);
+  by("tick").replaceChildren(...(trail.length?trail.map(r=>element("option","Hour "+hour(r))):[element("option","No timeline loaded")]));
+  by("tick").disabled=!trail.length;
+  render();
+}
+function reset(){
+  state={runs:[],reports:[],restarts:[],audit:[],forensics:[],paired:[]};
+  by("run").replaceChildren(element("option","No run loaded"));by("run").disabled=true;selectRun();
+}
+function checkRows(values){
+  if(values.length>MAX_ROWS)throw Error("Too many retained events in a single run.");
+  let last=-1;
+  for(const row of values){
+    if(!obj(row) || !validHour(hour(row)) || hour(row)<=last)throw Error("Timeline hours must be nonnegative and strictly increasing.");
+    last=hour(row);
+  }
+}
+function addRun(data, run){
+  if(!obj(run))throw Error("Invalid run record.");
+  const name=runLabel(run), key=runKey(run);
+  if(name==="Unnamed run" || name.length>160 || (run.hours!==undefined && !validHour(run.hours)))throw Error("Missing or invalid run identity.");
+  const trail=rows(run);checkRows(trail);
+  const older=data.runs.get(key);
+  if(older){
+    const byHour=new Map(rows(older).map(r=>[hour(r),r]));
+    for(const row of trail){
+      const prior=byHour.get(hour(row));
+      if(prior && JSON.stringify(prior)!==JSON.stringify(row))throw Error("Conflicting retained hour: "+runTitle(run));
+      byHour.set(hour(row),row);
+    }
+    if(byHour.size>MAX_ROWS)throw Error("Combined retained hours exceed display limit.");
+    data.runs.set(key,{...older,...run,timeline:[...byHour.values()].sort((a,b)=>hour(a)-hour(b))});
+  }else data.runs.set(key,run);
+}
+function checkJsonBounds(value){
+  const pending=[[value,0]];
+  let visited=0;
+  while(pending.length){
+    const [item,depth]=pending.pop();
+    if(++visited>2000000 || depth>30)throw Error("JSON structure exceeds display limits.");
+    if(item !== null && typeof item === "object")
+      for(const child of Object.values(item))pending.push([child,depth+1]);
+  }
+}
+function admit(data,value){
+  checkJsonBounds(value);
+  if(!obj(value) || typeof value.schema!=="string" || !/^orion\.(?:first-)?witness(?:-integrity)?\.(campaign|timeline|trace|run|restart|replay|recovery|cold-recovery-evidence|cold-restart-evidence|cold-witness-evidence|raw-alarm-audit|alarm-audit|per-run-metrics|forensics|indistinguishable)(\.|\/)v1$/.test(value.schema))
+    throw Error("Expected a versioned First Witness Integrity object (not a manifest or inherited phase).");
+  if(value.schema.endsWith(".raw-alarm-audit.v1") || value.schema.endsWith(".alarm-audit.v1")){data.audit.push(...list(value.runs));return;}
+  if(/\.indistinguishable[./]v1$/.test(value.schema)){data.paired.push(value);return;}
+  if(/\.forensics[./]v1$/.test(value.schema)){data.forensics.push(value);return;}
+  if(/\.(restart|replay|recovery|cold-recovery-evidence|cold-restart-evidence|cold-witness-evidence)[./]v1$/.test(value.schema)){data.restarts.push(value);return;}
+  const runs=pick(value,"runs","scenarios","missions");
+  if(Array.isArray(runs))for(const run of runs)addRun(data,run);
+  else if(rows(value).length)addRun(data,value);
+  else if(pick(value,"comparison","benchmark","metrics","aggregate")===undefined)throw Error("No recognized report or timeline in this object.");
+  data.reports.push(value);
+}
+by("files").addEventListener("change",async()=>{
+  const generation=++request, files=Array.from(by("files").files), status=by("status");
+  reset();status.className="muted";
+  if(!files.length){status.textContent="No files selected.";return;}
+  try{
+    if(files.length>MAX_FILES || files.reduce((total,f)=>total+f.size,0)>MAX_BYTES)throw Error("Selection exceeds 32 files or 32 MiB.");
+    const data={runs:new Map(),reports:[],restarts:[],audit:[],forensics:[],paired:[]};
+    for(const file of files){
+      let raw;
+      try{raw=JSON.parse(await file.text());}catch{throw Error("Could not parse JSON: "+file.name);}
+      admit(data,raw);
+    }
+    if(generation!==request)return;
+    if(data.runs.size>MAX_RUNS || [...data.runs.values()].reduce((n,r)=>n+rows(r).length,0)>MAX_ROWS)throw Error("Combined run or event count exceeds the display limits.");
+    state={runs:[...data.runs.values()],reports:data.reports,restarts:data.restarts,audit:data.audit,forensics:data.forensics,paired:data.paired};
+    if(state.runs.length){
+      const selector=by("run");
+      selector.replaceChildren(...state.runs.map(r=>element("option",runTitle(r))));
+      selector.disabled=false;selector.selectedIndex=Math.max(0,state.runs.findIndex(r=>rows(r).length>0));selectRun();
+    }else render();
+    status.textContent="Loaded "+files.length+" local file(s), "+state.runs.length+" run(s). Display only; not integrity-verified.";
+  }catch(err){
+    if(generation!==request)return;
+    reset();status.className="warn";status.textContent="Refused: "+err.message;
+  }
+});
+by("run").addEventListener("change",selectRun);
+by("tick").addEventListener("change",render);
+by("prev").addEventListener("click",()=>{if(!by("prev").disabled){--by("tick").selectedIndex;render();}});
+by("next").addEventListener("click",()=>{if(!by("next").disabled){++by("tick").selectedIndex;render();}});
+reset();
+</script>
+</body>
+</html>
