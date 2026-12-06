@@ -17,3 +17,10 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: python -m orion campaign
       - run: python -m orion.breath campaign
+      - name: First Mind exact Linux replay and native parity
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        shell: bash
+        run: |
+          python -m orion.mind reproduce --bundle docs/evidence/first-mind --manifest-sha256 4c8d0caca15af5be78e78a24ebc00ae68e19565a09b04a0b56954c7c0b98a8ad
+          rustc --edition 2021 -D warnings -O native/first-mind/main.rs -o "$RUNNER_TEMP/orion-mind-score"
+          python native/first-mind/check.py --binary "$RUNNER_TEMP/orion-mind-score" --weights docs/evidence/first-mind/weights.json --observation docs/evidence/first-mind/example-observation.json --sha256 c95f848df911a917f1443d1c7e6c65d511af80c008a8696656191b1f7bfb8ee7

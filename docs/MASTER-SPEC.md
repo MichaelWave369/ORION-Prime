@@ -74,3 +74,13 @@ First Vessel acceptance concerns executable reproducibility, inventory accountin
 ## First Garden implementation checkpoint
 
 The additive `orion.garden` experiment couples a conservative synthetic biological subsystem to First Breath without changing either earlier reference. Three matched initial-state modes use explicitly different resource regeneration paths. The Ecologist's proposal, authority decision, numerical transition and evidence replay are separate. The retained trials include failures and do not establish indefinite sustainability, hardware suitability or physical safety. See [First Garden](FIRST-GARDEN.md) and [comparative evidence](FIRST-GARDEN-VALIDATION.md).
+
+## First Mind implementation checkpoint
+
+The [First Mind pipeline](FIRST-MIND.md) separates synthetic observations,
+model fit, empirical interval calibration, held-out evaluation, and the
+read-only advisory envelope. The learned model is not promoted; the
+deterministic Garden authority gate is unchanged. Counterfactuals are
+separate simulator experiments, not learned recommendations or requests for
+permission. A future council interface may carry evidence and abstentions
+without treating a model output as a grant.
