@@ -56,6 +56,10 @@ Seeded cascading failures, telemetry-only Council comparisons, an independent wa
 
 A simulation-only incident ledger separates direct faults, persistent damage, possible cascades and uncertain observations. The new approach reduced repeated alerts but issued premature recovery claims, so it is **not promoted**. See the [experiment](docs/FIRST-ASSURANCE.md), [validation and replay instructions](docs/FIRST-ASSURANCE-VALIDATION.md), and [offline Observatory](docs/first-assurance-observatory.html). The independent monitor issues no authority.
 
+## Operation First Recovery
+
+Independent simulated witnesses distinguish apparent restoration from verified recovery; a separate monitor tracks relapse. Integrated cold-process replay matched the uninterrupted simulation. The verifier is **not promoted**: held-out recovery and relapse improved, but the predeclared gates did not all pass. See the [experiment](docs/FIRST-RECOVERY.md), [validation](docs/FIRST-RECOVERY-VALIDATION.md), and [offline Recovery Observatory](docs/first-recovery-observatory.html). No new authority.
+
 ## Run locally
 
 Requires Python 3.12+; no packages or network needed after checkout.
