@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-8d+5PXWrQxnrp75tBR/cVtPQEVy4q2g0B0p5BSdrC0s='; base-uri 'none'; form-action 'none'">
+<title>ORION-Prime · Council Observatory</title>
+<style>
+:root{color-scheme:dark;--bg:#0a111c;--panel:#111e2e;--ink:#eaf4ff;--muted:#a7bdd1;--line:#294359;--accent:#6ee8dd;--warn:#ffd38a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+header,main,footer{width:min(100% - 2rem,1160px);margin:auto}
+header{padding:3rem 0 1.5rem}
+h1{margin:.2rem 0;font-size:clamp(2rem,7vw,4rem);line-height:1.05;letter-spacing:-.055em}
+h2{margin:0 0 .65rem;font-size:1.2rem;overflow-wrap:anywhere}
+h3{margin:0 0 .3rem;font-size:1rem}
+p{margin:.35rem 0 .85rem}
+small,.muted{color:var(--muted)}
+.eyebrow{letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font:600 .8rem/1.4 ui-monospace,monospace}
+.controls,.panel{padding:1rem 1.15rem;background:var(--panel);border:1px solid var(--line);border-radius:.75rem;margin:0 0 1rem}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.8rem}
+label{display:block;font-weight:650;margin-bottom:.25rem}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:.45rem;border-radius:.4rem;width:100%;min-width:0}
+input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.overview{display:flex;gap:.6rem;flex-wrap:wrap;margin:0 0 .8rem}
+.badge{display:inline-block;font-size:.82rem;border:1px solid var(--line);padding:.17rem .5rem;border-radius:1rem;overflow-wrap:anywhere}
+.badge.scope{color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:.6rem}
+.card{padding:.7rem .8rem;background:var(--bg);border:1px solid var(--line);border-radius:.5rem;min-width:0;overflow-wrap:anywhere}
+.card p{margin:.35rem 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,365px),1fr));gap:.9rem}
+details{border-top:1px solid var(--line);padding:.5rem 0}
+summary{cursor:pointer;overflow-wrap:anywhere}
+pre{margin:.4rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font: .83rem/1.45 ui-monospace,monospace;color:var(--muted)}
+.notice{color:var(--muted);min-height:1.6rem}
+.notice.error{color:var(--warn)}
+footer{padding:.5rem 0 2rem;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<header>
+<p class="eyebrow">ORION-Prime / Phase 05 · Operation First Council</p>
+<h1>Council Observatory</h1>
+<p class="muted">Inspect how nine bounded specialists read a shared snapshot, disagree, and reach a recommendation.</p>
+<div class="overview"><span class="badge scope">Simulation only</span><span class="badge scope">Read-only evidence</span><span class="badge scope">No execution authority</span></div>
+</header>
+<main>
+<div class="controls">
+<div><label for="file">Open local campaign JSON</label><input id="file" type="file" accept=".json,application/json" aria-describedby="status"></div>
+<div><label for="scenario">Experiment</label><select id="scenario" disabled></select></div>
+</div>
+<p id="status" class="notice" role="status" aria-live="polite">Choose the retained First Council campaign report. Nothing is uploaded.</p>
+<section id="report" aria-label="Campaign evidence" hidden>
+<div class="panel"><h2 id="heading"></h2><div id="summary" class="overview"></div><pre id="pins"></pre></div>
+<div class="panel"><h2>Specialist status</h2><div id="specialists" class="cards"></div></div>
+<div class="two">
+<div class="panel"><h2>Shared world snapshot</h2><div id="world"></div></div>
+<div class="panel"><h2>Forecasts and uncertainty</h2><div id="forecasts"></div><h2>Missing or contradictory observations</h2><div id="quality"></div></div>
+<div class="panel"><h2>Proposals and conflicts</h2><div id="proposals"></div><div id="conflicts"></div></div>
+<div class="panel"><h2>Arbitration and Guardian</h2><div id="arbitration"></div><div id="guardian"></div></div>
+</div>
+<div class="panel"><h2>Evidence history</h2><div id="ledger"></div></div>
+</section>
+</main>
+<footer>This viewer displays report claims; it does not verify provenance, replay decisions, authorize an action, or connect to a plant. Use the repository's Council verifier to check evidence.</footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const cut = 4 * 1024 * 1024, schema = "orion.first-council-campaign.v1";
+const obj = v => v !== null && typeof v === "object" && !Array.isArray(v);
+const sha = v => typeof v === "string" && /^[a-f0-9]{64}$/.test(v);
+const label = v => typeof v === "string" && v.length > 0 && v.length <= 160;
+function assert(ok, reason) { if (!ok) throw Error(reason); }
+function inspectTree(root) {
+  let count = 0;
+  function visit(v, depth) {
+    assert(++count <= 200000 && depth <= 24, "JSON structure exceeds display limits.");
+    if (v === null || typeof v === "boolean") return;
+    if (typeof v === "number") { assert(Number.isFinite(v), "Non-finite number."); return; }
+    if (typeof v === "string") { assert(v.length <= 8192, "Text exceeds display limits."); return; }
+    if (Array.isArray(v)) {
+      assert(v.length <= 2048, "Array exceeds display limits.");
+      v.forEach(i => visit(i, depth + 1)); return;
+    }
+    const keys = Object.keys(v);
+    assert(keys.length <= 256, "Object exceeds display limits.");
+    for (const k of keys) {
+      assert(k.length <= 160 && !["__proto__","constructor","prototype"].includes(k), "Unsupported object key.");
+      visit(v[k], depth + 1);
+    }
+  }
+  visit(root, 0);
+}
+function validate(report) {
+  assert(obj(report) && report.schema === schema && report.authority === "none", "Incompatible campaign schema or authority.");
+  assert(Array.isArray(report.results) && report.results.length > 0 && report.results.length <= 64, "Expected 1 to 64 experiments.");
+  inspectTree(report);
+  const names = new Set();
+  for (const caseRow of report.results) {
+    assert(obj(caseRow) && label(caseRow.scenario) && !names.has(caseRow.scenario) && caseRow.applied === false, "Invalid or duplicate experiment, or an applied action claim.");
+    names.add(caseRow.scenario);
+    assert(obj(caseRow.snapshot) && label(caseRow.snapshot.mission) && Number.isSafeInteger(caseRow.snapshot.tick) && caseRow.snapshot.tick >= 0 && sha(caseRow.snapshot_sha256) && sha(caseRow.head), "Missing snapshot or evidence identity.");
+    for (const [key, cap] of Object.entries({specialists:9,proposals:32,conflicts:256,guardian:128,ledger:128})) {
+      assert(Array.isArray(caseRow[key]) && caseRow[key].length <= cap && caseRow[key].every(obj), "Invalid " + key + " section.");
+    }
+    assert(caseRow.specialists.every(s => label(s.issuer) && label(s.status)), "Missing specialist identity or status.");
+    assert(new Set(caseRow.specialists.map(s => s.issuer)).size === caseRow.specialists.length, "Duplicate specialist identity.");
+    assert(obj(caseRow.arbitration) && obj(caseRow.alternative), "Missing arbitration results.");
+    assert(caseRow.ledger.every(row => sha(row.hash)), "Missing ledger hash.");
+  }
+  return report;
+}
+function node(tag, value, css) {
+  const e = document.createElement(tag);
+  e.textContent = value ?? "";
+  if (css) e.className = css;
+  return e;
+}
+function detail(parent, title, value) {
+  const d = node("details"), s = node("summary", title), p = node("pre", JSON.stringify(value ?? null,null,2));
+  d.append(s,p); parent.append(d);
+}
+function list(parent, rows, entry, empty) {
+  if (!rows.length) parent.append(node("p",empty,"muted"));
+  rows.forEach((value,i) => detail(parent,entry(value,i),value));
+}
+function describe(v) { return typeof v === "string" ? v : JSON.stringify(v ?? null); }
+let active = null, requestId = 0;
+const sections = ["summary","specialists","world","forecasts","quality","proposals","conflicts","arbitration","guardian","ledger"];
+function render(index) {
+  const r = active.results[index], snap = r.snapshot;
+  sections.forEach(id => $(id).replaceChildren());
+  $("heading").textContent = r.scenario;
+  $("summary").append(node("span", "Mission " + snap.mission,"badge"),
+                       node("span", "Tick " + snap.tick,"badge"),
+                       node("span",describe(r.arbitration.status),"badge"),
+                       node("span","Nothing applied","badge scope"));
+  $("pins").textContent = "Snapshot SHA-256: " + r.snapshot_sha256 + "\nLedger head: " + r.head;
+  if (!r.specialists.length) $("specialists").append(node("p","No specialist records.","muted"));
+  r.specialists.forEach(s => {
+    const card = node("article",null,"card");
+    card.append(node("h3",s.issuer),node("span",s.status,"badge"));
+    if (s.method) card.append(node("p",describe(s.method),"muted"));
+    if (s.reason) card.append(node("p",describe(s.reason)));
+    if (s.observations) detail(card,"Observations",s.observations);
+    $("specialists").append(card);
+  });
+  for (const key of ["observations","inventories","ecosystem","equipment","constraints","provenance"]) {
+    if (Object.hasOwn(snap,key)) detail($("world"),key,snap[key]);
+  }
+  detail($("forecasts"),"Snapshot forecasts",snap.forecasts);
+  detail($("quality"),"Missing",snap.missing);
+  detail($("quality"),"Contradictions",snap.contradictions);
+  list($("proposals"),r.proposals,e => describe(e.issuer) + " · " + describe(e.action),"No proposals.");
+  list($("conflicts"),r.conflicts,e => "Conflict · " + describe(e.reason),"No recorded conflicts.");
+  detail($("arbitration"),"Primary · " + describe(r.arbitration.strategy),r.arbitration);
+  detail($("arbitration"),"Alternative · " + describe(r.alternative.strategy),r.alternative);
+  list($("guardian"),r.guardian,e => "Guardian · " + describe(e.status) + " · " + describe(e.reason),"No Guardian receipts.");
+  list($("ledger"),r.ledger,(entry,i) => "Record " + (i+1) + " · " + entry.hash.slice(0,12),"No evidence records.");
+  $("report").hidden = false;
+}
+function status(message,error=false) {
+  $("status").textContent = message;
+  $("status").classList.toggle("error",error);
+}
+$("file").addEventListener("change", async () => {
+  const current = ++requestId, f = $("file").files[0];
+  active = null;
+  $("scenario").replaceChildren();
+  $("scenario").disabled = true;
+  $("report").hidden = true;
+  if (!f) { status("No file selected."); return; }
+  status("Reading local evidence…");
+  try {
+    assert(f.size > 0 && f.size <= cut,"Choose a nonempty JSON report no larger than 4 MiB.");
+    const report = validate(JSON.parse(await f.text()));
+    if (current !== requestId) return;
+    active = report;
+    report.results.forEach((r,i) => {
+      const option = node("option",r.scenario);
+      option.value = String(i); $("scenario").append(option);
+    });
+    $("scenario").disabled = false;
+    render(0);
+    status("Loaded " + report.results.length + " experiment(s) locally. Hashes are displayed, not independently verified here.");
+  } catch (e) {
+    if (current !== requestId) return;
+    active = null;
+    $("report").hidden = true;
+    $("scenario").disabled = true;
+    status("Report refused: " + e.message,true);
+  }
+});
+$("scenario").addEventListener("change", e => { if (active) render(Number(e.target.value)); });
+</script>
+</body>
+</html>

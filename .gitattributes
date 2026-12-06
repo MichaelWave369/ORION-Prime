@@ -1,2 +1,4 @@
 # Pinned evidence is verified byte-for-byte; never translate line endings.
 docs/evidence/first-mind/*.json -text
+
+docs/evidence/first-council/*.json -text
