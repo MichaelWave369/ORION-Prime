@@ -28,6 +28,18 @@ python -m orion.breath simulate --scenario leak --hours 72 --output breath.json
 python -m orion.breath verify breath.json
 ```
 
+## Operation First Garden
+
+Synthetic crops and decomposition coupled to the First Breath plant. The Ecologist forecasts and proposes; a separate simulator gate admits or refuses before transition. See [model and limitations](docs/FIRST-GARDEN.md), [comparative evidence](docs/FIRST-GARDEN-VALIDATION.md), and the [offline report viewer](docs/first-garden-observatory.html).
+
+```sh
+python -m orion.garden simulate --mode hybrid --scenario combined --hours 72 --output garden.json
+python -m orion.garden verify garden.json
+python -m orion.garden campaign --full
+```
+
+The growing modes delay unmet metabolic demand in some runs, but neither sustains the simulated mission. This is not a deployment or life-support configuration.
+
 ## Run locally
 
 Requires Python 3.12+; no packages or network needed after checkout.

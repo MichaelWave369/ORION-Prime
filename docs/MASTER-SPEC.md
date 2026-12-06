@@ -70,3 +70,7 @@ At each tick the executive evaluates 16 fixed actions under three synthetic dist
 ## Evidence and acceptance
 
 First Vessel acceptance concerns executable reproducibility, inventory accounting, boundary refusal and honest disclosure of simulated limit violations only. It does not require every arbitrary fault to be survivable. A regression suite checks both successes and known unmitigated failures. See validation and roadmap; promotion to later gates requires new evidence and independent review.
+
+## First Garden implementation checkpoint
+
+The additive `orion.garden` experiment couples a conservative synthetic biological subsystem to First Breath without changing either earlier reference. Three matched initial-state modes use explicitly different resource regeneration paths. The Ecologist's proposal, authority decision, numerical transition and evidence replay are separate. The retained trials include failures and do not establish indefinite sustainability, hardware suitability or physical safety. See [First Garden](FIRST-GARDEN.md) and [comparative evidence](FIRST-GARDEN-VALIDATION.md).
