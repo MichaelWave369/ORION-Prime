@@ -61,3 +61,12 @@ jobs:
         run: |
           rustc --edition 2021 -D warnings -O native/first-witness-integrity/main.rs -o "$RUNNER_TEMP/orion-witness-probe"
           python native/first-witness-integrity/check.py --binary "$RUNNER_TEMP/orion-witness-probe"
+      - name: First Discriminating Observation exact simulation and cold replay
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: python -m orion.discrimination reproduce --bundle docs/evidence/first-discriminating-observation --manifest-sha256 5dff7e8aa87bc13770161a4f565e7656920220e2d455e59c97d9987fb979da1b
+      - name: First Discriminating Observation Rust and Python parity
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        shell: bash
+        run: |
+          rustc --edition 2021 -D warnings -O native/first-discriminating-observation/main.rs -o "$RUNNER_TEMP/orion-discrimination-probe"
+          python native/first-discriminating-observation/check.py --binary "$RUNNER_TEMP/orion-discrimination-probe"
