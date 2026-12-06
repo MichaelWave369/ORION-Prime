@@ -43,3 +43,12 @@ jobs:
         run: |
           rustc --edition 2021 -D warnings -O native/first-assurance/main.rs -o "$RUNNER_TEMP/orion-assurance-probe"
           python native/first-assurance/check.py --binary "$RUNNER_TEMP/orion-assurance-probe"
+      - name: First Recovery exact integrated and cold process replay
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: python -m orion.recovery reproduce --bundle docs/evidence/first-recovery --manifest-sha256 4e06276722ac238a92ac2b17e6f0be614b739d0702fe526b391d158a4368a5e1
+      - name: First Recovery Rust and Python witness-gate parity
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        shell: bash
+        run: |
+          rustc --edition 2021 -D warnings -O native/first-recovery/main.rs -o "$RUNNER_TEMP/orion-recovery-probe"
+          python native/first-recovery/check.py --binary "$RUNNER_TEMP/orion-recovery-probe"
